@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path');
 const page = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 const logic = page.slice(page.indexOf('/* ---------- Game logic'), page.indexOf('/* ---------- End of game logic'));
-const G = new Function(logic + '; return { KINDS, OPENERS, code, sentence, isTrue, proof, define, CROWD, EVERYONE, meet, size, inCrowd, shortest };')();
+const G = new Function(logic + '; return { KINDS, OPENERS, code, sentence, isTrue, proof, define, CROWD, EVERYONE, meet, size, inCrowd, shortest, SLOTS, deal, worth, CARDS, cardOf, crownLimit, crownAfter, reward };')();
 
 let checks = 0, failures = 0;
 const check = (ok, message) => { checks++; if (!ok && failures++ < 20) console.log('FAIL', message); };
@@ -59,10 +59,48 @@ for (let n = 1; n <= 1000; n++) {
   lengths[best.length] = (lengths[best.length] || 0) + 1;
 }
 
-const slots = page.match(/const SLOTS = \[([\s\S]*?)\]\.map/)[1].match(/'[^']+'/g).map(s => s.slice(1, -1).split(' ').map(Number)), daily = slots.flat();
-check(slots.length === 5, 'there should be five daily lists');
-check(daily.every(n => Number.isInteger(n) && n >= 1 && n <= 1000), 'a daily number is out of range');
-check(new Set(daily).size === daily.length, 'a daily number is listed twice');
+// The five numbers dealt: one from each list, at random, with nothing you have just seen or already have.
+const pool = G.SLOTS.flat();
+check(G.SLOTS.length === 5, 'there should be five lists of numbers');
+check(pool.every(n => Number.isInteger(n) && n >= 1 && n <= 1000), 'a listed number is out of range');
+check(new Set(pool).size === pool.length, 'a number is listed twice');
+G.SLOTS.forEach((slot, s) => {
+  const dealt = slot.map((_, i) => G.deal({}, [], () => (i + .5) / slot.length)[s]);
+  check(new Set(dealt).size === slot.length && dealt.every(n => slot.includes(n)), `list ${s + 1} does not give every number an equal chance`);
+  const last = G.SLOTS.map(x => x[7]), next = slot.map((_, i) => G.deal({}, last, () => i / slot.length)[s]);
+  check(!next.includes(slot[7]), `list ${s + 1} can deal the same number twice running`);
+  const have = Object.fromEntries(slot.filter((_, i) => i !== 3).map(n => [n, {}]));
+  check(G.deal(have)[s] === slot[3], `list ${s + 1} should deal the one number you do not have`);
+  check(slot.includes(G.deal(Object.fromEntries(slot.map(n => [n, {}])))[s]), `list ${s + 1} runs dry once you have every number`);
+});
+const deals = Array.from({ length: 2000 }, () => G.deal({}).join());
+check(new Set(deals).size === deals.length, 'two of 2,000 deals came out the same');
+
+// Rewards: 3 stamps for perfect, 2 for one off, 1 for getting there, and only once for each number.
+const bare = { n: 0, slip: false, best: 0 }, on = { n: 2, slip: false, best: 5 };
+for (let n = 1; n <= 1000; n++) {
+  const best = G.shortest(n).length;
+  check([0, 1, 2, 9].every((over, i) => G.reward(n, best + over, undefined, bare).pay === [3, 2, 1, 1][i]), `${n} pays the wrong number of stamps`);
+  check(G.crownLimit(n) >= 3 && G.crownLimit(n) <= 5, `the page has no word for the crown limit of ${n}`);
+  const again = G.reward(n, best, { k: best + 1 }, on), worse = G.reward(n, best + 4, { k: best }, on);
+  check(again.pay === 1 && worse.pay === 0 && !again.bonus && again.crown === on && worse.crown === on, `repeating ${n} should pay only for beating your best and leave the crown alone`);
+}
+
+// The crown: counts up, slips on a miss, comes back with a hit, goes on the second miss in a row, and remembers the best run.
+let crown = bare; const story = [];
+for (const hit of [0, 1, 1, 0, 1, 0, 0, 0, 1]) { crown = G.crownAfter(crown, !!hit); story.push(crown.n + (crown.slip ? '~' : '')); }
+check(story.join(' ') === '0 1 2 2~ 3 3~ 0 0 1' && crown.best === 3, `the crown went ${story.join(' ')}, best ${crown.best}`);
+check(G.reward(8, 2, undefined, on).bonus === 1 && G.reward(8, 2, undefined, bare).bonus === 0, 'only keeping a crown earns the extra stamp');
+
+// Stamp cards: always a next goal, one new look at a time, and a look for every card.
+const total = G.CARDS.reduce((a, b) => a + b, 0);
+for (let t = 0; t <= total + 5; t++) {
+  const c = G.cardOf(t), most = t ? 4 : 3;
+  check(t < total ? c.have < c.need && c.looks <= G.CARDS.length : !c.need && c.looks === G.CARDS.length + 1, `the card is wrong at ${t} stamps`);
+  check(G.cardOf(t + most).looks - c.looks <= 1, `one win at ${t} stamps would unlock two looks`);
+}
+const looks = page.slice(page.indexOf('const LOOKS = ['), page.indexOf('function wear(')).match(/\{ name: '/g).length;
+check(looks === G.CARDS.length + 1, `${looks} looks for ${G.CARDS.length} cards`);
 
 console.log(`${checks.toLocaleString('en-US')} checks, ${failures} failures. Numbers by statements needed: ${JSON.stringify(lengths)}`);
 process.exit(failures ? 1 : 0);

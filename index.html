@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>One of One</title>
-<meta name="description" content="A daily number game. Say true things about your number until nothing else from 1 to 1,000 fits. Fewest statements wins.">
+<meta name="description" content="A number game. Say true things about your number until nothing else from 1 to 1,000 fits. Fewest statements wins.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="One of One">
-<meta property="og:description" content="A daily number game. Say true things about your number until nothing else from 1 to 1,000 fits. Fewest statements wins.">
+<meta property="og:description" content="A number game. Say true things about your number until nothing else from 1 to 1,000 fits. Fewest statements wins.">
 <meta property="og:url" content="https://jastudentlife.github.io/OneOfOne/">
 <meta property="og:image" content="https://jastudentlife.github.io/OneOfOne/preview.png">
 <meta property="og:image:width" content="1200">
@@ -23,9 +23,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..800&display=swap">
 <style>
-/* One rule for colour: red is your number and the button that speaks for it. Everything else is neutral. */
+/* One rule for colour: red is your number, what it wins, and the button that speaks for it. Everything else is neutral (one look breaks the rule, and it is the last one you get). */
 :root{color-scheme:light dark;--room:light-dark(#fdfcfb,#151413);--ink:light-dark(#1b1a18,#f0ede7);--dot:light-dark(#2b2927,#bab5ab);--faint:light-dark(#d6d2ca,#3c3935);--mute:light-dark(#625e57,#a9a398);
---one:light-dark(#cb3a22,#f2694f);--onone:light-dark(#fff,#1f0f0a);--press:light-dark(#c63720,#cb432a);--case:light-dark(#e3dfd9,#22201d);--key:light-dark(#faf9f7,#3a3733);--open:light-dark(#d0cbc2,#2e2b27);--lip:light-dark(#b9b3a8,#0f0e0d);--kh:clamp(38px,5.7vh,46px)}
+--one:light-dark(#cb3a22,#f2694f);--onone:light-dark(#fff,#1f0f0a);--press:light-dark(#c63720,#cb432a);--case:light-dark(#e3dfd9,#22201d);--key:light-dark(#faf9f7,#3a3733);--open:light-dark(#d0cbc2,#2e2b27);--later:light-dark(#aaa397,#625c53);--lip:light-dark(#b9b3a8,#0f0e0d);--kh:clamp(38px,5.7vh,46px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{height:100%}
@@ -44,9 +44,11 @@ header>span{flex:1}
 header button{width:44px;height:44px;border-radius:50%;background:none;display:grid;place-items:center;font-weight:700;font-size:18px}
 header button:hover{background:light-dark(#efece7,#262421)}header #b-home{width:auto;padding:0 12px;margin-left:-12px;border-radius:12px;font-size:17px;letter-spacing:-.01em}header svg{width:22px;height:22px;fill:currentColor}
 header button[aria-pressed=true]{background:var(--ink);color:var(--room)}
+#badge{width:40px;height:40px}
 </style>
 <header>
-  <button id="b-home" type="button" title="Today's five">One of One</button><span></span>
+  <button id="b-home" type="button" title="Your five">One of One</button><span></span>
+  <button id="b-look" type="button" aria-label="Your looks" title="Your looks" hidden><canvas id="badge"></canvas></button>
   <button id="b-book" type="button" aria-pressed="false" aria-label="All 1,000 numbers" title="All 1,000 numbers"><svg viewBox="0 0 22 22"><circle cx="4" cy="4" r="2.3"/><circle cx="11" cy="4" r="2.3"/><circle cx="18" cy="4" r="2.3"/><circle cx="4" cy="11" r="2.3"/><circle cx="11" cy="11" r="3.4" fill="var(--one)"/><circle cx="18" cy="11" r="2.3"/><circle cx="4" cy="18" r="2.3"/><circle cx="11" cy="18" r="2.3"/><circle cx="18" cy="18" r="2.3"/></svg></button>
   <button id="b-help" type="button" aria-label="How to play" title="How to play">?</button>
   <button id="b-mute" type="button" aria-label="Sound" title="Sound"><svg viewBox="0 0 22 22"><path d="M3 8h4l5-4v14l-5-4H3z"/><path id="waves" d="M15 7.5a5 5 0 0 1 0 7M17.6 5a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path id="slash" d="M15 8.5l5 5M20 8.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -56,15 +58,17 @@ header button[aria-pressed=true]{background:var(--ink);color:var(--room)}
 main{flex:1;display:flex;flex-direction:column}
 #room{flex:1 1 auto;display:flex;flex-direction:column;padding:2px 16px 0}
 #bar{display:flex;align-items:center;justify-content:space-between;min-height:26px;color:var(--mute);font-size:14px}
+#where svg{width:17px;height:17px;fill:var(--one);margin:0 3px 0 8px;vertical-align:-2.5px}#where b{color:var(--one);font-variant-numeric:tabular-nums}#where .slip svg{transform:rotate(24deg)}
 #card{display:flex;gap:5px;margin:0;padding:0;list-style:none}
 #card li{width:25px;height:25px;border-radius:50%;border:1.5px solid var(--faint);display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--ink)}
 #card .now{border-color:var(--one);border-width:2px}#card .ok{background:var(--ink);border-color:var(--ink);color:var(--room)}#card .top{background:var(--one);border-color:var(--one);color:var(--onone)}
 h1{margin:4px 0 0;font-size:var(--big,38px);line-height:1.08;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
-h1 b{color:var(--one);font-weight:inherit}
+h1 b{color:var(--one);font-weight:inherit}h1{transform-origin:0 60%}h1.won{animation:won .5s cubic-bezier(.2,1.4,.4,1)}h1.won.t2{color:var(--one)}
+@keyframes won{from{transform:scale(1.16)}}
 #said{display:flex;gap:5px;margin:7px -16px 0;padding:0 16px;height:27px;list-style:none;overflow-x:auto;scrollbar-width:none;font-size:13px}
 #said::-webkit-scrollbar{display:none}
 #said li{flex:none;height:27px;padding:0 10px;border-radius:14px;background:light-dark(#efece7,#2a2825);display:flex;align-items:center;font-weight:500}
-#said .goal{background:none;padding:0;color:var(--mute);font-size:15px;font-weight:400}
+#said .goal{background:none;padding:0;color:var(--mute);font-size:min(15px,(100vw - 34px)/24);font-weight:400}
 #said .no{background:none;color:var(--mute);text-decoration:line-through;box-shadow:inset 0 0 0 1.5px var(--faint)}
 #box{flex:1 1 0;min-height:148px;margin:0 -16px;position:relative}
 #floor{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -103,17 +107,23 @@ h1 b{color:var(--one);font-weight:inherit}
 .keys label,.of{grid-column:1/-1;font-size:14px;line-height:1.1;color:var(--mute)}
 .go{width:100%;min-height:58px;padding:7px 18px;border-radius:14px;background:var(--press);color:#fff;font-size:17px;line-height:1.2;font-weight:600;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:14px;box-shadow:0 2px 0 light-dark(#8f2412,#0f0e0d)}
 .go:active{transform:translateY(2px);box-shadow:none}.go svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#say{position:sticky;bottom:8px}#say:not(.ready){background:var(--open);color:var(--ink);box-shadow:none}#say:not(.ready) svg{opacity:.35}
+#say,#b-next{position:sticky;bottom:8px}#say:not(.ready){background:var(--open);color:var(--ink);box-shadow:none}#say:not(.ready) svg{opacity:.35}
 .blank{display:inline-block;width:3.6em;border-bottom:2.5px solid currentColor;opacity:.4;vertical-align:-1px}
 .alt{min-height:46px;padding:0 18px;border-radius:12px;background:var(--key);box-shadow:0 2px 0 var(--lip);font-weight:600}.alt:active{transform:translateY(2px);box-shadow:none}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}div>.go+.two{margin-top:10px}#p-done>.two{margin-top:-4px}
 #p-done,#p-sum,#p-book{gap:14px;padding-top:4px}
-#def{font-size:clamp(20px,6.1vw,27px);line-height:1.2;letter-spacing:-.02em;font-weight:600;text-wrap:pretty}#def.long{font-size:clamp(18px,5.2vw,23px)}
+#def{font-size:clamp(20px,6.1vw,27px);line-height:1.2;letter-spacing:-.02em;font-weight:600;text-wrap:pretty}#def.long{font-size:clamp(18px,5.2vw,23px)}#def.longer{font-size:clamp(16px,4.4vw,19px);letter-spacing:-.01em}
 #tally{font-size:16px}#tally b{font-size:21px}
 #other summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px;list-style:none}#other summary::-webkit-details-marker{display:none}#other p{font-size:15px;color:var(--mute);padding-top:2px}
 #verdict{font-size:clamp(18px,5vw,22px);line-height:1.28;font-weight:500}
 #stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0}#stats div{display:flex;flex-direction:column-reverse}#stats dt{font-size:14px;color:var(--mute);line-height:1.2}#stats dd{margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-#next{font-variant-numeric:tabular-nums;color:var(--mute);text-align:center}
+.go small{display:block;font-size:14px;font-weight:400;margin-top:1px}
+#prize{display:flex;align-items:center;gap:14px}#prize>div{flex:1}
+#stamps{display:grid;grid-template-columns:repeat(var(--across),minmax(0,24px));gap:5px;margin:0;padding:0;list-style:none}#stamps li{aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1.5px light-dark(#a9a398,#5a554e)}
+#stamps .in{background:var(--one);box-shadow:none}#stamps .new{animation:stamp .3s calc(var(--i)*.14s) cubic-bezier(.3,1.5,.5,1) backwards}
+@keyframes stamp{from{transform:scale(2.6);opacity:0}}
+#tease{flex:none;width:56px;height:56px}#tease.got{animation:got .6s cubic-bezier(.2,1.8,.4,1)}@keyframes got{from{transform:scale(.4) rotate(-40deg)}}
+#gain{font-size:15px;line-height:1.3;text-wrap:balance}#stamps:not([hidden])+#gain{margin-top:6px;min-height:2.6em}#gain:empty{display:none}
 #clip{width:100%;height:150px;border:0;border-radius:10px;padding:10px;font-size:16px;background:var(--key)}
 .dial{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px}.dial .alt{padding:0;font-size:24px;border-radius:50%;height:52px}
 #num{height:52px;border:0;border-radius:12px;background:var(--room);text-align:center;font-size:26px;font-weight:700;letter-spacing:-.02em;width:100%;font-variant-numeric:tabular-nums}
@@ -123,6 +133,7 @@ h1 b{color:var(--one);font-weight:inherit}
   #case{padding:28px 28px 32px;display:grid;align-items:center}.wrap{width:100%}:root{--kh:46px}.talk{min-height:64px}#voice{font-size:17px}[data-view=sum] #rows{padding-top:24px;max-width:760px}.bars i{width:26px}
 }
 @media(max-height:690px) and (max-width:899px){:root{--kh:34px}header{padding-top:0}header button{height:40px}#bar{min-height:25px}h1{margin-top:0}#said{margin-top:4px}#box{min-height:104px}#case{padding:8px 16px 10px}.talk{margin-bottom:6px;min-height:41px}#voice{font-size:14.5px}.keys{gap:5px;margin-bottom:7px}#mults{margin-bottom:8px}.go{min-height:50px}}
+@media(max-height:600px){[data-view=done] #box{min-height:96px}[data-view=done] #case{padding-block:6px 8px}#p-done{gap:7px;padding-top:2px}#def{font-size:18px}#def.long{font-size:17px}#def.longer{font-size:15px}#tally{font-size:15px}#tally b{font-size:18px}#other summary{font-size:15px;min-height:28px}#stamps:not([hidden])+#gain{min-height:0}}
 </style>
 <section id="case"><div class="wrap">
   <div id="p-play">
@@ -135,22 +146,21 @@ h1 b{color:var(--one);font-weight:inherit}
   <div id="p-done">
     <p id="def"></p>
     <div><p id="tally"></p><details id="other"><summary>Show me a shortest one</summary><p id="short"></p></details></div>
+    <div id="prize" hidden><canvas id="tease" aria-hidden="true"></canvas><div><ol id="stamps" role="img"></ol><p id="gain" aria-live="polite"></p></div></div>
     <button class="go" id="b-next" type="button"><span></span><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 11h14M12 5l6 6-6 6"/></svg></button>
-    <div class="two" id="b-row"><button class="alt" id="b-pick" type="button">Pick a number</button><button class="alt" id="b-quit" type="button">Back to today</button></div>
+    <div class="two" id="b-row"><button class="alt" id="b-pick" type="button">Pick a number</button><button class="alt" id="b-quit" type="button">Back to your five</button></div>
   </div>
   <div id="p-sum">
     <p id="verdict"></p>
-    <button class="go" id="b-copy" type="button"><span>Copy result to share</span><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M8 7V4h10v11h-3M4 7h11v11H4z"/></svg></button><textarea id="clip" readonly hidden aria-label="Result to copy"></textarea>
+    <button class="go" id="b-new" type="button"><span></span><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 11h14M12 5l6 6-6 6"/></svg></button>
+    <div class="two"><button class="alt" id="b-copy" type="button">Copy result</button><button class="alt" id="b-free" type="button">Pick a number</button></div><textarea id="clip" readonly hidden aria-label="Result to copy"></textarea>
     <dl id="stats"></dl>
-    <button class="alt" id="b-new" type="button" hidden>Play the new five</button>
-    <button class="alt" id="b-free" type="button">Play any number</button>
-    <p id="next"></p>
   </div>
   <div id="p-book">
     <div class="dial"><button class="alt" id="b-dec" type="button" aria-label="One lower">&minus;</button><input id="num" type="text" inputmode="numeric" autocomplete="off" maxlength="5" aria-label="A number from 1 to 1,000"><button class="alt" id="b-inc" type="button" aria-label="One higher">+</button></div>
     <p id="entry"></p>
     <div><button class="go" id="b-def" type="button"><span></span><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 11h14M12 5l6 6-6 6"/></svg></button>
-    <div class="two"><button class="alt" id="b-any" type="button">Surprise me</button><button class="alt" id="b-back" type="button">Back to today</button></div></div>
+    <div class="two"><button class="alt" id="b-any" type="button">Surprise me</button><button class="alt" id="b-back" type="button">Back to your five</button></div></div>
   </div>
 </div></section>
 </main>
@@ -159,6 +169,9 @@ h1 b{color:var(--one);font-weight:inherit}
 dialog{border:0;padding:0;width:min(560px,100% - 24px);max-height:min(760px,100% - 24px);border-radius:18px;background:var(--room);color:var(--ink);box-shadow:0 20px 60px #0006}dialog::backdrop{background:#0008}
 .sheet{padding:22px 22px 24px}.sheet h2{outline:0;margin:0 0 10px;font-size:28px;line-height:1.1;letter-spacing:-.03em}.sheet h3{margin:22px 0 6px;font-size:18px}.sheet p{margin:0 0 10px;max-width:56ch}
 .sheet dl{margin:0}.sheet dl div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:8px 0;border-top:1px solid var(--faint)}.sheet dt{font-weight:600}.sheet dd{margin:0;font-size:15px;color:var(--mute)}
+#shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0}
+.look{padding:6px 0 9px;border-radius:14px;background:none;font-size:14px;line-height:1.2;display:grid;justify-items:center;gap:2px;align-content:start}.look canvas{width:80px;max-width:100%;aspect-ratio:1}
+.look:not(:disabled):hover{background:light-dark(#efece7,#262421)}.look[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink);font-weight:600}.look:disabled{cursor:default;color:var(--mute)}
 </style>
 <dialog id="help" aria-labelledby="help-t"><div class="sheet">
   <h2 id="help-t" tabindex="-1" autofocus>How to play</h2>
@@ -166,6 +179,10 @@ dialog{border:0;padding:0;width:min(560px,100% - 24px);max-height:min(760px,100%
   <p>Keep going until yours is 1 of 1. Fewest statements wins.</p>
   <p>A false statement still costs one. So does a true one that moves nobody. A hint costs 2.</p>
   <p>Every number from 1 to 1,000 can be done in four statements or fewer. Match the shortest possible and it turns red: perfect.</p>
+  <h3>Winning</h3>
+  <p>Finishing a number earns a stamp. One off the shortest earns 2, and perfect earns 3. Fill the card and your number gets a new look.</p>
+  <p>Finish within one of the shortest and you take the crown. Your next number wears it, and keeping it on earns an extra stamp every time.</p>
+  <p>Miss once and the crown only slips. Miss twice in a row and it is gone.</p>
   <h3>Getting good</h3>
   <p>Rare beats obvious. 500 of the numbers are multiples of 2, but only 10 are cubes.</p>
   <p>Look next door too. 255 seems plain, but it is 1 less than a power of 2, and only 9 numbers can say that.</p>
@@ -174,6 +191,13 @@ dialog{border:0;padding:0;width:min(560px,100% - 24px);max-height:min(760px,100%
   <dl id="words"></dl>
   <p style="margin:12px 0 18px">Only numbers from 1 up count, so 0 is never a square or a multiple here.</p>
   <button class="go" id="b-close" type="button"><span>Play</span></button>
+</div></dialog>
+<dialog id="looks" aria-labelledby="looks-t"><div class="sheet">
+  <h2 id="looks-t" tabindex="-1" autofocus>Your looks</h2>
+  <p id="looks-p"></p>
+  <div id="shelf"></div>
+  <p id="looks-c"></p>
+  <button class="go" id="b-worn" type="button"><span>Play</span></button>
 </div></dialog>
 
 <script>
@@ -289,10 +313,8 @@ function shortest(n) {
   for (let d = 1; d <= 6 && !found; d++) go(rivals, d, [], 0);
   return known[n] = found && found.sort((a, b) => size(CROWD[a]) - size(CROWD[b]));
 }
-/* ---------- End of game logic ---------- */
 
-{
-/* ---------- The daily five: one list per slot, easy to hard, read by day number ---------- */
+/* ---------- Your five: one number at random from each list, easy to hard ---------- */
 const SLOTS = [
 '144 343 64 125 66 625 289 36 78 49 16 105 484 780 10 300 233 561 820 27 325 34 630 377 210 81 136 435 15 231 256 610 13 91 903 529 216 703 128 400 465 276 496 861 990 576 961 25 45 225 406 120 121 378 676 741 169 253 441 729 841 32 55 196 784 900 1000 89 324 100 361 666 153 171 512 190 987 528 595 946 351 21 28',
 '127 612 596 291 550 345 632 464 47 691 51 531 611 119 554 53 301 12 585 500 134 145 211 168 624 485 122 462 541 483 901 460 842 510 551 947 170 631 398 570 849 626 899 902 513 251 232 146 255 126 609 728 88 497 515 649 440 840 360 563 556 310 677 430 46 399 224 999 38 422 197 148 487 31 147 54 20 24 401 62 56 584 362 925 593 94 559 79 57 217 129 985 442 385 526 29 534 274 678 376 727 696 821 43 511 960 87 540 254 826 252 407 124 18 123 980 65 314 80 142 927 785 230 61 637 443 627 258 948 660 50 730 17 539 574 860 260 130 786 353 375 19 352 506 675 694 342 226 257 674 482 959 524 434 48 859 495 652 514 37 99 215 898 35 379 152 344 439 200 22 63 521 575 11 782 33 583 44 503 769 26 608 101 161 989 30 615 214 82 560 594 180 234 341 290 90 332 98 14 695 326 530 988 789 578 195 486 705 825 405 372 163 23 527 242 143 731 218 198 665 520 573 986 562 577',
@@ -300,16 +322,33 @@ const SLOTS = [
 '877 670 747 761 607 592 297 680 738 453 746 391 313 640 606 828 404 238 687 374 600 507 804 76 547 616 381 638 580 633 864 390 480 795 467 321 182 183 109 320 984 921 912 935 367 645 924 60 436 493 295 221 951 667 590 294 787 684 199 139 835 979 206 455 701 429 803 970 39 185 415 874 335 905 644 112 166 373 41 944 868 473 582 664 544 690 174 735 246 113 865 699 994 773 884 532 698 412 579 848 432 284 340 469 771 770 557 311 317 938 380 700 229 937 355 655 118 239 662 983 917 450 164 545 794 798 764 685 327 922 635 476 793 461 227 472 203 881 364 745 681 755 383 816 971 591 431 424 212 718 71 673 488 661 686 949 716 815 425 471 757 790 304 72 172 656 740 668 237 329 293 92 67 975 847 671 779 856 857 875 165 974 966 179 920 976 236 719 969 410 468 845 950 396 926 646 478 952 702 428 394 623 331 457 818 602 392 882 934 802 458 244 334 52 869 285 978 349 880 279 796 69 617 336 371',
 '777 756 268 766 282 509 158 939 981 909 752 751 850 479 427 709 836 84 657 883 753 114 993 157 933 159 808 895 339 936 150 767 956 643 831 931 95 474 964 811 448 382 724 389 801 814 712 858 261 149 454 834 619 490 722 855 438 140 417 854 896 499 887 393 878 891 178 470 872 318 330 228 932 810 634 995 315 726 772 941 732 957 247 204 873 536 621 853 977 953 929 622 765 555 832 357 108 603 893 249 115 202 269 707 762 844 437 710 919 388 207 813 162 418 346 283 186 248 943 833 286 187 968 620 788 737 414 908 907 599 193 491 760 549 996 319 220 451 892 312 205 914 356 222 663 916 972 369 965 213 823 754 403 837 333 558 338 963 601 477 955 111 763 492 734 368 807 481 96 744 267 717 822 74 906 347 973 411 366 421 447 733 306 141 387 669 851 641 918 721 928 759 713 653 809 852 723 613 316 642 348 409 73 85 572 748 535 871 913 812 683 328 708 915 715 337 93 201 243 176 682 894 184'
 ].map(s => s.split(' ').map(Number));
-const dayId = () => { const d = new Date(); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 29)) / 864e5); };
-const fiveFor = id => SLOTS.map(a => a[(id % a.length + a.length) % a.length]);
+/* Never one from the last deal, and none you already have while a list still holds others. */
+const deal = (have, last = [], roll = Math.random) => SLOTS.map(slot => { const other = slot.filter(n => !last.includes(n)), unmet = other.filter(n => !have[n]), pool = unmet.length ? unmet : other; return pool[Math.floor(roll() * pool.length)]; });
 
+/* ---------- Rewards. No luck in them: the same play always earns the same ----------
+   Getting there earns 1 stamp, one off the shortest 2, perfect 3. */
+const worth = (n, k) => Math.max(1, 3 - (k - shortest(n).length));
+/* A full card is a new look for your number, and the next, slightly longer card starts at once. */
+const CARDS = [1, 3, 4, 5, 6, 8, 10, 12, 14, 16, 20];
+const cardOf = stamps => { let i = 0; while (i < CARDS.length && stamps >= CARDS[i]) stamps -= CARDS[i++]; return { looks: i + 1, have: i < CARDS.length ? stamps : 0, need: CARDS[i] || 0 }; };
+/* Finish within one of the shortest and the crown is yours to wear into the next number. One miss only knocks it crooked; a second in a row loses it. */
+const crownLimit = n => shortest(n).length + 1;
+const crownAfter = (c, hit) => hit ? { n: c.n + 1, slip: false, best: Math.max(c.best, c.n + 1) } : c.n && !c.slip ? { ...c, slip: true } : { ...c, n: 0, slip: false };
+/* A number pays in full once. After that only beating your own best pays, and the crown is not at stake. */
+function reward(n, k, old, crown) {
+  if (old) return { pay: Math.max(0, worth(n, k) - worth(n, old.k)), bonus: 0, crown };
+  const hit = k <= crownLimit(n); return { pay: worth(n, k), bonus: hit && crown.n ? 1 : 0, crown: crownAfter(crown, hit) };
+}
+/* ---------- End of game logic ---------- */
+
+{
 /* ---------- Saved in this browser only ---------- */
 const $ = id => document.getElementById(id), KEY = 'one-of-one', calm = matchMedia('(prefers-reduced-motion: reduce)');
 let data = {};
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch {} };
 
 /* ---------- A game is a number and what was said about it: [sentence code, cost] ---------- */
-let view = 'play', free = false, at = 0, g = null, crowd = EVERYONE, left = MAX, pick = { o: 0, k: -1, no: false }, spot = 144, timer = 0;
+let view = 'play', free = false, at = 0, g = null, crowd = EVERYONE, left = MAX, pick = { o: 0, k: -1, no: false }, spot = 144, timer = 0, won = null, nextFive = null, nextFree = 0; // won: what the win on screen earned
 const cost = x => x.said.reduce((t, s) => t + s[1], 0);
 const crowdOf = x => x.said.reduce((b, [c]) => isTrue(x.n, c) ? meet(b, CROWD[c]) : b, EVERYONE);
 const isDone = x => size(crowdOf(x)) === 1, isPerfect = x => isDone(x) && cost(x) === shortest(x.n).length;
@@ -318,20 +357,70 @@ const useful = x => { const t = trail(x); return x.said.filter((s, i) => t[i + 1
 const many = (n, word) => `${fmt(n)} ${word}${n === 1 ? '' : 's'}`, cap = s => s[0].toUpperCase() + s.slice(1);
 const tag = c => { const { o, k, no } = parts(c), a = KINDS[k].mult ? KINDS[k].a.slice(2) : KINDS[k].key; return `${no ? 'not ' : ''}${o === 0 ? a : o === 1 ? `${a} backwards` : o === 2 ? `digits add to ${KINDS[k].a}` : `${OPENERS[o].key} ${KINDS[k].a}`}`; };
 
-/* ---------- Sound: beads, a thud, a chime ---------- */
+/* ---------- Sound: beads, a thud, and a win you can hear coming ---------- */
 let ac;
 const sound = f => { if (data.mute) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); f(ac.currentTime); } catch {} };
 const blip = (t, from, to, len, vol, type = 'triangle') => { const o = ac.createOscillator(), v = ac.createGain(); o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + len); v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(v).connect(ac.destination); o.start(t); o.stop(t + len + .02); };
 const tick = () => sound(t => blip(t, 1500, 900, .025, .03));
 const beads = n => sound(t => { const c = Math.min(36, 3 + Math.round(Math.log2(n + 1) * 3.4)); for (let i = 0; i < c; i++) blip(t + .05 + Math.random() * .5, 700 + Math.random() * 1700, 280, .04, .012 + Math.random() * .022); });
 const thud = () => sound(t => { blip(t, 150, 62, .2, .2, 'sine'); blip(t + .09, 120, 55, .2, .14, 'sine'); });
-const chime = () => sound(t => [392, 587.3, 784, 1174.7].forEach((f, i) => blip(t + .72 + i * .085, f, f * .998, 1.1 - i * .12, .07 - i * .012, 'sine')));
+const CHORDS = [[392, 587.3, 784], [392, 493.9, 587.3, 784, 987.8], [392, 493.9, 587.3, 784, 987.8, 1174.7, 1568]];
+const fanfare = (tier, crowns) => sound(t => { const up = 2 ** (Math.min(crowns, 7) / 12); blip(t, 130, 42, .42, .24, 'sine'); CHORDS[tier].forEach((f, i) => blip(t + .03 + i * .075, f * up, f * up * .998, 1.5 - i * .1, .07 - i * .006, i % 2 ? 'sine' : 'triangle')); }); // a semitone higher for every crown in a row
+const swell = len => sound(t => { const o = ac.createOscillator(), v = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(330, t + len); v.gain.setValueAtTime(.0002, t); v.gain.exponentialRampToValueAtTime(.07, t + len); v.gain.exponentialRampToValueAtTime(.0001, t + len + .07); o.connect(v).connect(ac.destination); o.start(t); o.stop(t + len + .1); });
+const clink = () => sound(t => { blip(t, 1568, 1560, .5, .05, 'sine'); blip(t + .07, 2093, 2085, .6, .04, 'sine'); });
+const stampSound = (i, n, of) => sound(t => { for (let j = 0; j < n; j++) { const f = 440 * 2 ** ((i + j + 1) / of * 1.5); // higher as the card fills
+  blip(t + j * .14 + .1, f, f * .97, .16, .08); } });
+const sparkle = () => sound(t => [784, 987.8, 1174.7, 1568, 1975.5].forEach((f, i) => blip(t + i * .06, f, f, .7, .05, 'sine')));
+const buzz = beat => { if (!data.mute && navigator.vibrate) navigator.vibrate(beat); };
+
+/* ---------- Looks: what your number can wear. Each one draws around a disc of radius r at 0,0; t is in seconds ---------- */
+const TAU = Math.PI * 2, circle = (c, x, y, r) => { c.beginPath(); c.arc(x, y, Math.max(0, r), 0, TAU); };
+const orb = (c, a, far, r) => { circle(c, Math.cos(a) * far, Math.sin(a) * far, r); c.fill(); }, turn = (n, f) => { for (let i = 0; i < n; i++) f(i / n * TAU, i); };
+const oval = (c, rx, ry, lean, from = 0, to = TAU) => { c.beginPath(); c.ellipse(0, 0, rx, ry, lean, from, to); c.stroke(); };
+const cut = (c, f) => { c.globalCompositeOperation = 'destination-out'; f(); c.globalCompositeOperation = 'source-over'; }; // leaves a gap so red can cross red
+const LOOKS = [
+  { name: 'Dot' },
+  { name: 'Moon', under: (c, r) => { c.globalAlpha = .35; c.lineWidth = r * .03; circle(c, 0, 0, r * 1.36); c.stroke(); }, over: (c, r, t) => orb(c, t * .8 - .7, r * 1.36, r * .17) },
+  { name: 'Petals', under: (c, r, t) => { c.globalAlpha = .4; turn(9, a => orb(c, a + t * .15, r * .96, r * .4)); } },
+  { name: 'Saturn', under: (c, r) => { c.lineWidth = r * .11; oval(c, r * 1.6, r * .52, -.26, Math.PI, TAU); },
+    over: (c, r) => { cut(c, () => { c.lineWidth = r * .23; oval(c, r * 1.6, r * .52, -.26, .12, Math.PI - .12); }); c.lineWidth = r * .11; oval(c, r * 1.6, r * .52, -.26, -.02, Math.PI + .02); } },
+  { name: 'Dial', under: (c, r, t) => { c.lineCap = 'round'; c.lineWidth = r * .05; turn(24, (a, i) => { const x = Math.cos(a + t * .1), y = Math.sin(a + t * .1), far = r * (i % 6 ? 1.27 : 1.42); c.beginPath(); c.moveTo(x * r * 1.15, y * r * 1.15); c.lineTo(x * far, y * far); c.stroke(); }); } },
+  { name: 'Sun', under: (c, r, t) => turn(14, (a, i) => { a += t * .12; const far = r * (i % 2 ? 1.34 : 1.52); c.beginPath(); for (const [b, d] of [[-.13, r * 1.1], [0, far], [.13, r * 1.1]]) c.lineTo(Math.cos(a + b) * d, Math.sin(a + b) * d); c.fill(); }) },
+  { name: 'Ripple', under: (c, r, t) => { for (let i = 0; i < 3; i++) { const p = (t * .3 + i / 3 + .12) % 1; c.globalAlpha = (1 - p) * .8; c.lineWidth = r * .055; circle(c, 0, 0, r * (1 + p * .62)); c.stroke(); } } },
+  { name: 'Beads', under: (c, r, t) => turn(18, (a, i) => orb(c, a + t * .2, r * 1.28, r * (i % 3 ? .055 : .115))) },
+  { name: 'Atom', under: (c, r) => { c.lineWidth = r * .035; for (let i = 0; i < 3; i++) oval(c, r * 1.55, r * .55, i * TAU / 6 + .3); },
+    over: (c, r, t) => { for (let i = 0; i < 3; i++) { const a = t * 1.5 + i * 2.1, lean = i * TAU / 6 + .3, x = Math.cos(a) * r * 1.55, y = Math.sin(a) * r * .55; circle(c, x * Math.cos(lean) - y * Math.sin(lean), x * Math.sin(lean) + y * Math.cos(lean), r * .1); c.fill(); } } },
+  { name: 'Comet', under: (c, r, t) => { for (let i = 27; i >= 0; i--) { c.globalAlpha = 1 - i / 28; orb(c, t * 1.1 - i * .1 - .5, r * 1.32, r * .15 * (1 - i / 32)); } } },
+  { name: 'Eclipse', body: () => '#171513', text: '#f2694f', trim: '#e2502f', under: (c, r, t) => { for (let i = 0; i < 9; i++) { c.globalAlpha = .16; circle(c, 0, 0, r * (1.05 + i * (.055 + .008 * Math.sin(t * 1.6)))); c.fill(); } } },
+  { name: 'Gold', text: '#3d2800', trim: '#d99b17', body: (c, r) => { const g = c.createLinearGradient(-r * .7, -r * .7, r * .7, r * .7); g.addColorStop(0, '#ffe392'); g.addColorStop(.5, '#e8ae2b'); g.addColorStop(1, '#b97c10'); return g; },
+    over: (c, r, t) => { for (let i = 0; i < 8; i++) { const a = i * .62 - .6, s = r * .17 * Math.max(.25, Math.sin(t * 1.7 + i * 2.4)), far = r * (1.24 + i % 3 * .12), x = Math.cos(a) * far, y = Math.sin(a) * far; c.beginPath(); turn(8, (b, j) => c.lineTo(x + Math.cos(b) * s * (j % 2 ? .28 : 1), y + Math.sin(b) * s * (j % 2 ? .28 : 1))); c.fill(); } } },
+];
+function wear(c, r, i, t, flat) { // flat: one colour for everything, for a look still to be won
+  const L = LOOKS[i], trim = flat || L.trim || ink.one;
+  c.fillStyle = c.strokeStyle = trim; if (L.under) L.under(c, r, t); c.globalAlpha = 1;
+  c.fillStyle = flat || (L.body ? L.body(c, r) : ink.one); circle(c, 0, 0, r); c.fill();
+  c.fillStyle = c.strokeStyle = trim; if (L.over) L.over(c, r, t); c.globalAlpha = 1;
+}
+function crown(c, r, lift, tilt, color) { // wraps the top of a disc of radius r at 0,0; stays readable on a tiny one
+  const q = Math.max(r, 9), shape = () => { c.beginPath(); c.arc(0, 0, q * 1.09, -TAU / 4 - .58, -TAU / 4 + .58); for (const [x, y] of [[.73, 1.56], [.35, 1.27], [0, 1.7], [-.35, 1.27], [-.73, 1.56]]) c.lineTo(x * q, -y * q); c.closePath(); };
+  c.save(); c.rotate(tilt); c.translate(0, q - r - lift * r); c.lineJoin = 'round'; c.fillStyle = c.strokeStyle = color;
+  cut(c, () => { c.lineWidth = q * .16; shape(); c.stroke(); }); shape(); c.fill();
+  for (const [x, y] of [[.74, 1.6], [0, 1.75], [-.74, 1.6]]) { circle(c, x * q, -y * q, q * .08); c.fill(); } c.restore();
+}
+function mini(el, i, how) { // a still picture of a look: won, next (its outline only) or hidden
+  const w = el.clientWidth || 56, d = Math.min(devicePixelRatio || 1, 3), c = el.getContext('2d'); el.width = el.height = w * d; c.setTransform(d, 0, 0, d, w / 2 * d, w / 2 * d);
+  if (how === 'hidden') { c.fillStyle = ink.faint; circle(c, 0, 0, w * .07); c.fill(); return; }
+  wear(c, w * .29, i, .9, how === 'next' ? ink.later : '');
+}
+const badge = () => { $('b-look').hidden = !data.stamps; mini($('badge'), worn); };
 
 /* ---------- The floor: 1,000 dots that stand, drop, and line up as numbered discs ---------- */
 const cv = $('floor'), cx = cv.getContext('2d'), probe = document.createElement('i'); probe.hidden = true; document.body.append(probe);
-const dots = Array.from({ length: MAX }, (_, i) => ({ n: i + 1, s: 1, x: 0, y: 0, r: 0, hx: 0, hy: 0, tx: 0, ty: 0, tr: 0, vx: 0, vy: 0, wait: 0 })); // s: 0 gone, 1 standing, 2 about to drop, 3 dropping
-let W = 0, H = 0, D = 1, cols = 40, rows = 25, gx = 9, gy = 9, ox = 0, oy = 0, R0 = 2.5, me = 0, hold = 0, ring = 1, seal = false, jolt = 0, raf = 0, last = 0, ink = {};
-const paint = () => { for (const k of ['dot', 'faint', 'one', 'onone', 'room', 'ink']) { probe.style.color = `var(--${k})`; ink[k] = getComputedStyle(probe).color; } };
+const dots = Array.from({ length: MAX }, (_, i) => ({ n: i + 1, s: 1, x: 0, y: 0, r: 0, hx: 0, hy: 0, tx: 0, ty: 0, tr: 0, vx: 0, vy: 0, wait: 0 })); // s: 0 gone, 1 standing, 2 about to drop, 3 dropping, 4 back up to celebrate
+let W = 0, H = 0, D = 1, cols = 40, rows = 25, gx = 9, gy = 9, ox = 0, oy = 0, R0 = 2.5, me = 0, hold = 0, ring = 1, seal = false, jolt = 0, raf = 0, last = 0, ink = {}, slow = 1, land = 0, pop = 1, spin = 0, worn = 0;
+const hat = { on: false, lift: 0, v: 0, tilt: 0, lean: 0, off: false }; // the crown: lift is in radii above the disc, lean is where the tilt is heading
+const putOn = () => { worn = data.look; const lean = data.crown.slip ? .42 : 0; Object.assign(hat, { on: data.crown.n > 0, lift: 0, v: 0, tilt: lean, lean, off: false }); };
+const paint = () => { for (const k of ['dot', 'faint', 'one', 'onone', 'room', 'ink', 'later']) { probe.style.color = `var(--${k})`; ink[k] = getComputedStyle(probe).color; } };
 function measure() {
   W = cv.clientWidth; H = cv.clientHeight; D = Math.min(devicePixelRatio || 1, 3); cv.width = Math.round(W * D); cv.height = Math.round(H * D);
   const w = W - (W > 700 ? 56 : 26), h = H - 22;
@@ -342,17 +431,17 @@ function measure() {
 }
 function aim() {
   const up = dots.filter(d => d.s === 1), m = up.length, w = W - 24, h = H - 20; let r = 0, c = 1;
-  if (view !== 'book' && m === 1) r = Math.min(H * .4, W * .26, 92);
+  if (view !== 'book' && m === 1) r = Math.min(H * .265, W * .24, 118);
   else if (view !== 'book' && m < 100) for (let i = 1; i <= m; i++) { const s = Math.min(w / i, h / Math.ceil(m / i), 60) / 2 - 2.5; if (s > r - .01) { r = s; c = i; } }
   if (m === 1 && view !== 'book' || r >= 12) {
-    const q = Math.ceil(m / c), sx = Math.min(w / c, r * 2 + 12), sy = Math.min(h / q, r * 2 + 10), x0 = (W - sx * (c - 1)) / 2, y0 = (H - sy * (q - 1)) / 2;
+    const q = Math.ceil(m / c), sx = Math.min(w / c, r * 2 + 12), sy = Math.min(h / q, r * 2 + 10), x0 = (W - sx * (c - 1)) / 2, y0 = (H - sy * (q - 1)) / 2 + (m === 1 && data.crown.n ? r * .16 : 0);
     up.forEach((d, i) => { d.tx = x0 + i % c * sx; d.ty = y0 + Math.floor(i / c) * sy; d.tr = r; });
   } else up.forEach(d => { d.tx = d.hx; d.ty = d.hy; d.tr = view === 'book' ? data.book[d.n] ? R0 * 1.45 : R0 : d.n === me ? Math.max(R0 * 2.3, 5) : R0; });
 }
 const settle = () => { for (const d of dots) { if (d.s > 1) d.s = 0; if (d.s) { d.x = d.tx; d.y = d.ty; d.r = d.tr; d.wait = 0; } } hold = 0; };
 const go = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
 function stand(b, rain) {
-  measure(); hold = jolt = 0; ring = 1; for (const d of dots) d.s = inCrowd(b, d.n); aim(); settle();
+  measure(); hold = jolt = land = 0; ring = pop = slow = 1; putOn(); for (const d of dots) d.s = inCrowd(b, d.n); aim(); settle();
   if (rain && !calm.matches) for (const d of dots) if (d.s) { d.wait = Math.random() * .22 + d.hy / H * .12; d.y = -12 - Math.random() * 40; }
   go();
 }
@@ -361,9 +450,29 @@ function drop(b) {
   for (const d of out) { const a = Math.atan2(d.y - o.y, d.x - o.x), f = d.r > 9 ? 1.5 : 1; d.wait = .04 + dist(d) / far * .42 + Math.random() * .08; d.vx = Math.cos(a) * 55 + (Math.random() - .5) * 70; d.vy = -(50 + Math.random() * 130) * f; d.s = 2; }
   hold = .66; if (calm.matches) { settle(); aim(); settle(); count(left); } go();
 }
-function disc(d, fill, text) {
-  cx.fillStyle = fill; cx.beginPath(); cx.arc(d.x, d.y, d.r, 0, 7); cx.fill(); if (d.r < 9) return;
-  const s = fmt(d.n); cx.globalAlpha = Math.min(1, (d.r - 9) / 3); cx.fillStyle = text; cx.font = `650 ${d.r * (s.length > 3 ? .62 : s.length > 2 ? .82 : .95)}px "Host Grotesk", "Helvetica Neue", Arial, sans-serif`; cx.fillText(s, d.x, d.y + d.r * .04); cx.globalAlpha = 1;
+function cheer(tier) { // the numbers you outlasted come back up to celebrate: a few for getting there, all 999 for a perfect
+  const o = dots[me - 1], power = Math.hypot(W, H), many = [60, 300, MAX][tier];
+  for (const d of dots) if (d.n !== me && Math.random() * MAX < many) { const a = Math.random() * TAU, v = power * (.2 + Math.random() * 1.1); Object.assign(d, { s: 4, wait: 0, x: o.x, y: o.y, r: Math.min(8.5, R0 * (.7 + Math.random() * .9)), vx: Math.cos(a) * v, vy: Math.sin(a) * v - power * .4 }); }
+}
+function slam() { // the instant the last rival is gone
+  ring = 0; if (!won) return; pop = 0; won.landed = true; const up = won.crown.n - won.was.n;
+  cheer(won.tier); fanfare(won.tier, won.crown.n); buzz([[25], [30, 50, 40], [30, 50, 40, 50, 90]][won.tier]); $('head').className = `won t${won.tier}`;
+  if (up > 0) { hat.lean = 0; if (won.was.n) hat.v = 6; else Object.assign(hat, { on: true, lift: 4.2, v: 0, tilt: 0 }); } else if (up < 0) hat.off = true; else if (won.crown.slip) hat.lean = .42;
+  if (view === 'play') { clearTimeout(timer); timer = setTimeout(finish, [900, 1250, 1550][won.tier]); }
+}
+function wearCrown(dt, k) { // falls on, bounces, hops when you keep it, tips when it slips, slides off when it is lost
+  if (hat.off) { hat.v += 9 * dt; hat.tilt += hat.v * dt; if (hat.tilt > 2.4) hat.on = hat.off = false; return true; }
+  if (hat.lift > 0 || hat.v > 0) { hat.v -= 38 * dt; hat.lift += hat.v * dt; if (hat.lift <= 0) { hat.lift = 0; if (hat.v < -4) clink(); hat.v = hat.v < -2.5 ? hat.v * -.34 : 0; } }
+  hat.tilt += (hat.lean - hat.tilt) * k; if (Math.abs(hat.lean - hat.tilt) < .004) hat.tilt = hat.lean; return hat.lift > 0 || hat.v > 0 || hat.tilt !== hat.lean;
+}
+function you(o) { // your number in its look, a rim if it was perfect, and the crown
+  const L = LOOKS[worn], r = o.r * (pop < 1 ? 1 + .22 * Math.exp(-pop * 6) * Math.cos(pop * 22) : 1), dress = o.r > 13; cx.save(); cx.translate(o.x, o.y); wear(cx, r, dress ? worn : 0, spin);
+  if (seal && r > 34) { cx.strokeStyle = L.text || ink.onone; cx.globalAlpha = .55; cx.lineWidth = r * .025; circle(cx, 0, 0, r * .9); cx.stroke(); cx.globalAlpha = 1; }
+  if (hat.on) { if (hat.off) cx.globalAlpha = Math.max(0, 1 - hat.tilt / 2.4); crown(cx, r, hat.lift, hat.tilt, dress && L.trim || ink.one); } cx.restore(); digitsOn(o, dress && L.text || ink.onone);
+}
+function disc(d, fill, text) { cx.fillStyle = fill; circle(cx, d.x, d.y, d.r); cx.fill(); digitsOn(d, text); }
+function digitsOn(d, text) {
+  if (d.r < 9) return; const s = fmt(d.n); cx.globalAlpha = Math.min(1, (d.r - 9) / 3); cx.fillStyle = text; cx.font = `650 ${d.r * (s.length > 3 ? .62 : s.length > 2 ? .82 : .95)}px "Host Grotesk", "Helvetica Neue", Arial, sans-serif`; cx.fillText(s, d.x, d.y + d.r * .04); cx.globalAlpha = 1;
 }
 function draw() {
   cx.setTransform(D, 0, 0, D, 0, 0); cx.clearRect(0, 0, W, H); cx.textAlign = 'center'; cx.textBaseline = 'middle';
@@ -372,26 +481,28 @@ function draw() {
     batch(ink.faint, d => !data.book[d.n]); batch(ink.dot, d => data.book[d.n] && !data.book[d.n].p); batch(ink.one, d => data.book[d.n] && data.book[d.n].p);
     const d = dots[spot - 1]; cx.strokeStyle = ink.ink; cx.lineWidth = 2; cx.beginPath(); cx.arc(d.hx, d.hy, R0 * 1.45 + 3.5, 0, 7); cx.stroke(); return;
   }
-  batch(ink.dot, d => d.n !== me); for (const d of dots) if (d.s && d.r >= 9 && d.n !== me) disc(d, ink.dot, ink.room);
+  batch(ink.dot, d => d.n !== me && (d.s < 4 || d.n % 5)); batch(ink.one, d => d.s === 4 && !(d.n % 5)); for (const d of dots) if (d.s && d.r >= 9 && d.n !== me) disc(d, ink.dot, ink.room);
   const o = dots[me - 1]; if (!o) return; const x = o.x; o.x += jolt > 0 ? Math.sin(jolt * 46) * 9 * jolt / .45 : 0;
-  if (ring < 1) { cx.strokeStyle = ink.one; cx.globalAlpha = 1 - ring; cx.lineWidth = 3; cx.beginPath(); cx.arc(o.x, o.y, o.r + ring * 70, 0, 7); cx.stroke(); cx.globalAlpha = 1; }
-  disc(o, ink.one, ink.onone);
-  if (seal && o.r > 40) { cx.strokeStyle = ink.one; cx.lineWidth = 3; cx.beginPath(); cx.arc(o.x, o.y, o.r + 7, 0, 7); cx.stroke(); } o.x = x;
+  if (ring < 1) { cx.strokeStyle = ink.one; cx.globalAlpha = 1 - ring; cx.lineWidth = 3; cx.beginPath(); cx.arc(o.x, o.y, o.r + ring * (won ? 90 + won.tier * 90 : 70), 0, 7); cx.stroke(); cx.globalAlpha = 1; }
+  you(o); o.x = x;
 }
 function frame(t) {
-  raf = 0; const dt = Math.max(0, Math.min((t - last) / 1000, .04)), k = 1 - Math.exp(-dt * 10.5); last = t; let moving = false, waiting = 0;
-  if (hold > 0 && (hold -= dt) <= 0) { aim(); if (left === 1 && view !== 'book') ring = 0; }
-  if (ring < 1) ring = Math.min(1, ring + dt * 1.5); if (jolt > 0) jolt -= dt;
+  raf = 0; const dt = Math.max(0, Math.min((t - last) / 1000, .04)) * slow, k = 1 - Math.exp(-dt * 10.5), drag = Math.exp(-dt * 2.1); last = t; let moving = false, waiting = 0;
+  if (land > 0 && (land -= dt) <= 0) slam();
+  if (hold > 0 && (hold -= dt) <= 0) { aim(); slow = 1; if (left === 1 && view !== 'book') land = .24; }
+  if (hat.on && wearCrown(dt, k)) moving = true; if (view === 'done' && worn && won && !calm.matches && t - won.at < 6e4) { spin += dt; moving = true; } // looks move for a minute, then rest
+  if (pop < 1) pop = Math.min(1, pop + dt); if (ring < 1) ring = Math.min(1, ring + dt * 1.5); if (jolt > 0) jolt -= dt;
   for (const d of dots) {
     if (d.s === 2) { waiting++; moving = true; if ((d.wait -= dt) <= 0) d.s = 3; }
     else if (d.s === 3) { moving = true; d.vy += 2300 * dt; d.x += d.vx * dt; d.y += d.vy * dt; if (d.y > H + 40) d.s = 0; }
+    else if (d.s === 4) { moving = true; d.vx *= drag; d.vy = d.vy * drag + 1150 * dt; d.x += d.vx * dt; d.y += d.vy * dt; if (d.y > H + 20 && d.vy > 0) d.s = 0; }
     else if (d.s) {
       if (d.wait > 0) { d.wait -= dt; moving = true; continue; }
       const a = d.tx - d.x, b = d.ty - d.y, c = d.tr - d.r; if (Math.abs(a) + Math.abs(b) + Math.abs(c) > .12) { d.x += a * k; d.y += b * k; d.r += c * k; moving = true; } else { d.x = d.tx; d.y = d.ty; d.r = d.tr; }
     }
   }
   draw(); if (view === 'play' || view === 'done') count(left + waiting);
-  if (!raf && (moving || hold > 0 || ring < 1 || jolt > 0)) raf = requestAnimationFrame(frame);
+  if (!raf && (moving || hold > 0 || land > 0 || ring < 1 || pop < 1 || jolt > 0)) raf = requestAnimationFrame(frame);
 }
 
 /* ---------- Words on the page ---------- */
@@ -400,37 +511,38 @@ const voice = html => { $('voice').innerHTML = html; };
 function fit(text) { cx.save(); cx.font = '700 100px "Host Grotesk", "Helvetica Neue", Arial, sans-serif'; const w = cx.measureText(text).width; cx.restore(); $('room').style.setProperty('--big', Math.max(26, Math.min(64, ($('room').clientWidth - (innerWidth < 900 ? 32 : 64)) / w * 98)) + 'px'); }
 function heading() {
   const h = $('head');
-  if (view === 'sum') { const t = data.day.games.reduce((a, x) => a + cost(x), 0); h.textContent = many(t, 'statement'); fit('24 statements'); }
+  if (view === 'sum') { const t = data.run.reduce((a, x) => a + cost(x), 0); h.textContent = many(t, 'statement'); fit('24 statements'); }
   else if (view === 'book') { h.textContent = `${fmt(Object.keys(data.book).length)} of 1,000 defined`; fit('100 of 1,000 defined'); }
   else { h.innerHTML = `<b>${fmt(g.n)}</b> is 1 of <span id="count">${fmt(left)}</span>`; fit(`${fmt(g.n)} is 1 of 1,000`); }
-  $('where').textContent = view === 'book' ? 'Red means perfect' : free && view !== 'sum' ? 'Free play' : `Daily no. ${data.day.id + 1}`;
-  $('card').innerHTML = view === 'book' || free && view !== 'sum' ? '' : data.day.games.map((x, i) => `<li class="${isPerfect(x) ? 'ok top' : isDone(x) ? 'ok' : i === at ? 'now' : ''}" aria-label="Number ${i + 1} of 5${x.said.length ? `, ${many(cost(x), 'statement')}` : ''}">${x.said.length ? cost(x) : ''}</li>`).join('');
+  $('where').innerHTML = view === 'book' ? 'Red means perfect' : `${free && view !== 'sum' ? 'Free play' : 'Your five'}${data.crown.n ? `<span class="${data.crown.slip ? 'slip' : ''}" role="img" aria-label="Crown ${data.crown.slip ? 'slipping' : 'on'}, ${data.crown.n} in a row"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 18h14l2-10.5-5 3.7L11 4 7 11.2 2 7.5z"/></svg><b>${data.crown.n}</b></span>` : ''}`;
+  $('card').innerHTML = view === 'book' || free && view !== 'sum' ? '' : data.run.map((x, i) => `<li class="${isPerfect(x) ? 'ok top' : isDone(x) ? 'ok' : i === at ? 'now' : ''}" aria-label="Number ${i + 1} of 5${x.said.length ? `, ${many(cost(x), 'statement')}` : ''}">${x.said.length ? cost(x) : ''}</li>`).join('');
 }
-function chips() { $('said').innerHTML = !g ? '' : g.said.length ? g.said.map(([c]) => `<li class="${isTrue(g.n, c) ? '' : 'no'}">${tag(c)}</li>`).join('') : `<li class="goal">Get it down to 1 of 1. It can be done in ${shortest(g.n).length}.</li>`; $('said').scrollLeft = 1e5; }
+function chips() { $('said').innerHTML = !g ? '' : g.said.length ? g.said.map(([c]) => `<li class="${isTrue(g.n, c) ? '' : 'no'}">${tag(c)}</li>`).join('') : `<li class="goal">${first() ? 'Get it down to 1 of 1. ' : ''}It can be done in ${shortest(g.n).length}.${first() || data.book[g.n] ? '' : ` ${stake(g.n)}.`}</li>`; $('said').scrollLeft = g && g.said.length ? 1e5 : 0; }
+const stake = n => `${['Three', 'Four', 'Five'][crownLimit(n) - 3]} or fewer ${data.crown.slip ? 'saves' : data.crown.n ? 'keeps' : 'takes'} the crown`;
 function line() {
   const { o, k, no } = pick, n = g.n; $('line').innerHTML = OPENERS[o].say(n, no ? 'not ' : '', k < 0 ? '<i class="blank"></i>' : KINDS[k].a); $('say').classList.toggle('ready', k >= 0);
   for (const b of document.querySelectorAll('.key')) b.setAttribute('aria-pressed', b.dataset.no ? no : b.dataset.o ? +b.dataset.o === o : +b.dataset.k === k);
 }
 function show(v) {
-  view = v; document.body.dataset.view = v; $('b-book').setAttribute('aria-pressed', v === 'book'); clearTimeout(timer); heading(); chips(); unsure();
+  view = v; slow = 1; document.body.dataset.view = v; $('b-book').setAttribute('aria-pressed', v === 'book'); clearTimeout(timer); clearTimeout(flip); if (v !== 'done') $('head').className = ''; heading(); chips(); unsure();
   if (v !== 'book' && v !== 'sum' && g) cv.setAttribute('aria-label', label());
 }
 const label = () => { const n = []; if (left <= 60) for (let i = 1; i <= MAX; i++) if (inCrowd(crowd, i)) n.push(i); return `${g.n} is 1 of ${left}.${n.length ? ` Still standing: ${n.join(', ')}.` : ''}`; };
 
 /* ---------- Playing ---------- */
-const first = () => !Object.keys(data.book).length && !g.said.length;
+const novice = () => !Object.keys(data.book).length, first = () => novice() && !g.said.length;
 function open(game, asFree) {
-  g = game; free = asFree; me = g.n; crowd = crowdOf(g); left = size(crowd); seal = isPerfect(g); pick = { o: 0, k: -1, no: false };
+  g = game; free = asFree; won = null; me = g.n; crowd = crowdOf(g); left = size(crowd); seal = isPerfect(g); pick = { o: 0, k: -1, no: false };
   if (left === 1) { finish(); stand(crowd); return; }
-  show('play'); line(); stand(crowd, !g.said.length);
+  show('play'); line(); stand(crowd, !g.said.length); badge();
   const easy = [2, 1, 4, 5, 3, 0].find(k => isTrue(g.n, k));
   voice(first() ? `Say something true about <b>${fmt(g.n)}</b> and every misfit drops out.${easy === undefined ? '' : ` Try <b>${KINDS[easy].key}</b>.`}` : g.said.length ? `Back to <b>${fmt(g.n)}</b>. What else is true about it?` : `What is true about <b>${fmt(g.n)}</b>? Rare beats obvious.`);
 }
-function today(fresh) {
-  const id = dayId(), begun = data.day && data.day.games.some(x => x.said.length);
-  if (!data.day || data.day.id !== id && (fresh || !begun)) data.day = { id, games: fiveFor(id).map(n => ({ n, said: [] })) };
-  at = data.day.games.findIndex(x => !isDone(x)); free = false; try { if (location.hash.length > 1) history.replaceState(null, '', '#'); } catch {}
-  if (at < 0) { at = 5; g = null; summary(); } else open(data.day.games[at], false); keep();
+const begun = () => data.run.some(x => x.said.length), dealt = () => deal(data.book, data.run ? data.run.map(x => x.n) : []);
+function today(fresh) { // back to your five, or on to a fresh one
+  if (fresh || !data.run) { data.run = (nextFive || dealt()).map(n => ({ n, said: [] })); nextFive = null; }
+  at = data.run.findIndex(x => !isDone(x)); free = false; try { if (location.hash.length > 1) history.replaceState(null, '', '#'); } catch {}
+  if (at < 0) { at = 5; g = null; summary(); } else open(data.run[at], false); keep();
 }
 const WORD = [[.985, 'Surgical'], [.93, 'Sharp'], [.8, 'Clean'], [.5, 'Fair'], [0, 'Blunt']];
 function say(c, price = 1) {
@@ -440,42 +552,69 @@ function say(c, price = 1) {
   if (!ok) { voice(`<b>Not true.</b> ${why} It still costs one.`); thud(); jolt = calm.matches ? 0 : .45; go(); }
   else if (!lost) voice(`<b>True, but nobody left.</b> Everyone standing fits that too. ${why}`);
   else { voice(`<b>${price > 1 ? 'Hint' : left === 1 ? 'Alone' : WORD.find(w => lost / was >= w[0])[1]}, ${fmt(lost)} out.</b> ${why}`); if (fresh && left > 1) $('voice').insertAdjacentHTML('beforeend', ` Now lose the other ${left - 1}.`); beads(lost); drop(crowd); }
+  if (left > 1 && !novice() && !data.book[g.n] && cost(g) === crownLimit(g.n) - 1) $('voice').insertAdjacentHTML('beforeend', ' <b>One more for the crown.</b>');
   pick = { o: 0, k: -1, no: false }; line(); chips(); unsure();
   const h = $('count'); heading(); if (lost && !calm.matches) count(was);
   cv.setAttribute('aria-label', label()); if (free) data.free = g;
-  if (left === 1) {
-    const codes = useful(g), k = cost(g), p = seal = isPerfect(g), old = data.book[g.n];
-    if (!old || k < old.k) data.book[g.n] = { k, c: codes, ...(p ? { p: 1 } : {}) };
-    if (free) data.free = null; if (!free && data.day.games.every(isDone)) data.hist[data.day.id] = data.day.games.reduce((t, x) => t + cost(x), 0);
-    chime(); timer = setTimeout(finish, calm.matches ? 200 : 1350);
-  }
-  keep();
+  if (left === 1) win(); keep();
 }
+function win() { // pay out, then let the last fall play in slow motion: the better the win, the slower
+  const k = cost(g), over = k - shortest(g.n).length, old = data.book[g.n], was = data.crown, from = data.stamps, r = reward(g.n, k, old, was), tier = over > 1 ? 0 : 2 - over;
+  won = { ...r, tier, from, was, old, at: performance.now() }; seal = !over; data.crown = r.crown; data.stamps += r.pay + r.bonus;
+  const looks = cardOf(data.stamps).looks; if (looks > cardOf(from).looks) data.look = looks - 1;
+  if (!old || k < old.k) data.book[g.n] = { k, c: useful(g), ...(over ? {} : { p: 1 }) };
+  if (free) data.free = null; else if (data.run.every(isDone)) { const d = dayId(); data.hist[d] = [data.hist[d] ?? [], data.run.reduce((t, x) => t + cost(x), 0)].flat(); }
+  if (calm.matches) { putOn(); aim(); settle(); go(); $('head').className = `won t${tier}`; fanfare(tier, r.crown.n); timer = setTimeout(finish, 200); } else { slow = [1, .62, .45][tier]; if (tier) swell(.66 / slow + .24); timer = setTimeout(rush, 4000); }
+}
+const rush = () => { if (!won || view !== 'play') return; if (!won.landed && !calm.matches) { hold = land = 0; slow = 1; aim(); slam(); } finish(); };
+const skip = () => { if (won && performance.now() - won.at > 450) rush(); }; // tap to get on with it; the wait is so the tap that won does not count
 function finish() {
   const k = cost(g), best = shortest(g.n); show('done');
-  $('def').textContent = define(g.n, useful(g)); $('def').className = $('def').textContent.length > 150 ? 'long' : '';
-  $('tally').innerHTML = k === best.length ? `<b>${many(k, 'statement')}.</b> Perfect. No shorter definition exists.` : `<b>${many(k, 'statement')}.</b> It can be done in ${best.length}.`;
+  const def = define(g.n, useful(g)); $('def').textContent = def; $('def').className = def.length > 230 ? 'longer' : def.length > 150 ? 'long' : '';
+  $('tally').innerHTML = `<b>${many(k, 'statement')}.</b> ${k === best.length ? 'Perfect. Unbeatable.' : `${k === best.length + 1 ? 'One off perfect.' : `It can be done in ${best.length}.`}`}`;
   $('other').hidden = k === best.length; $('other').open = false; $('short').textContent = define(g.n, best);
-  $('b-row').hidden = !free; $('b-next').firstElementChild.textContent = free ? 'Another number' : data.day.games.every(isDone) ? 'See how the day went' : 'Next number';
+  const next = free ? nextFree = surprise() : (data.run.find(x => !isDone(x)) || {}).n;
+  $('b-row').hidden = !free; $('b-next').firstElementChild.innerHTML = next ? offer(`Next: ${fmt(next)}`, next) : 'See how your five went'; $('b-next').before($('prize')); prize();
+}
+const offer = (words, n) => `${words}<small>${data.book[n] ? `It can be done in ${shortest(n).length}` : stake(n)}</small>`; // what is next and what is riding on it
+
+/* ---------- The stamp card: fills in front of you, and the next one is already open when it is full ---------- */
+let flip = 0, teased = [0, 'next'];
+const tease = (i, how) => mini($('tease'), ...(teased = [i, how]));
+function row(have, need, fresh = 0, look = 0) {
+  $('stamps').innerHTML = Array.from({ length: need }, (_, i) => `<li class="${i < have ? 'in' : ''}${i < have && i >= have - fresh ? ' new' : ''}" style="--i:${i - have + fresh}"></li>`).join('');
+  $('stamps').style.setProperty('--across', need > 10 ? Math.ceil(need / 2) : need); $('stamps').setAttribute('aria-label', `${have} of ${many(need, 'stamp')} towards a new look`); $('stamps').hidden = $('tease').hidden = !need; $('tease').className = ''; if (need) tease(look, 'next');
+}
+function prize() {
+  clearTimeout(flip); const now = cardOf(data.stamps), all = won ? won.pay + won.bonus : 0, was = cardOf(data.stamps - all), full = now.looks > was.looks;
+  $('prize').hidden = false; if (!all) { row(now.have, now.need, 0, now.looks); $('gain').textContent = !won ? '' : won.old.p ? 'You already have a perfect for this one.' : 'You have done this one. Beat your best for more stamps.'; return; }
+  const crowned = won.crown.n > won.was.n ? won.was.n ? `, <b>+${won.bonus}</b> for keeping the crown.` : '. You took the crown.' : won.crown.slip && !won.was.slip ? '. The crown slipped.' : '.';
+  if (!was.need) { row(0, 0); badge(); $('gain').innerHTML = won.crown.n > won.was.n && won.was.n ? `<b>Crown kept,</b> ${won.crown.n} in a row.` : crowned.slice(2); return; }
+  $('gain').innerHTML = `<b>+${many(won.pay, 'stamp')}</b> ${won.old ? 'for beating your best' : ['for getting there', 'for one off', 'for a perfect'][won.tier]}${crowned}`;
+  const name = LOOKS[now.looks - 1].name, reveal = () => { worn = data.look; badge(); $('gain').innerHTML = `<b>New look: ${name}.</b> Your number is wearing it.`; sparkle(); if (!calm.matches) ring = 0; go(); };
+  const another = () => { row(now.have, now.need, calm.matches ? 0 : now.have, now.looks); $('gain').innerHTML = `<b>${name} unlocked.</b> ${now.need ? `${many(now.need - now.have, 'more stamp')} for the next look.` : 'You have every look there is.'}`; };
+  if (calm.matches && full) { reveal(); another(); return; }
+  if (!full) { row(now.have, now.need, calm.matches ? 0 : all, now.looks); badge(); if (!calm.matches && now.need) stampSound(now.have - all, all, now.need); return; }
+  const fill = was.need - was.have; row(was.need, was.need, fill, was.looks); stampSound(was.have, fill, was.need);
+  flip = setTimeout(() => { reveal(); tease(now.looks - 1, ''); $('tease').className = 'got'; flip = setTimeout(() => { another(); if (now.have) stampSound(0, now.have, now.need); }, 1700); }, fill * 140 + 700);
 }
 const surprise = () => { const seen = n => data.book[n], b = Math.min(SLOTS.length, 1 + Math.floor(Object.keys(data.book).length / 5)); let pool = SLOTS.slice(0, b).flat().filter(n => !seen(n)); if (!pool.length) pool = dots.map(d => d.n).filter(n => !seen(n)); if (!pool.length) pool = dots.map(d => d.n); return pool[Math.random() * pool.length | 0]; };
 const playFree = n => { spot = n; open(data.free && data.free.n === n ? data.free : { n, said: [] }, true); try { history.replaceState(null, '', '#' + n); } catch {} };
 
-/* ---------- The end of the day ---------- */
+/* ---------- The end of the five ---------- */
+const dayId = () => { const d = new Date(); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 29)) / 864e5); };
 const BARS = '\u2581\u2582\u2583\u2584\u2585\u2586\u2587\u2588', high = x => Math.log(x) / Math.log(MAX);
 function summary() {
-  const games = data.day.games, total = games.reduce((t, x) => t + cost(x), 0), best = games.reduce((t, x) => t + shortest(x.n).length, 0), over = total - best;
-  g = null; free = false; show('sum');
+  const games = data.run, total = games.reduce((t, x) => t + cost(x), 0), best = games.reduce((t, x) => t + shortest(x.n).length, 0), over = total - best;
+  g = null; free = false; won = null; show('sum');
   $('rows').innerHTML = games.map(x => { const t = trail(x), b = shortest(x.n), k = cost(x); return `<details class="row"><summary><strong>${fmt(x.n)}</strong><span class="bars" aria-hidden="true">${t.map((v, i) => `<i class="${v === 1 ? 'last' : i && v === t[i - 1] ? 'same' : ''}" style="height:${12 + 88 * high(v)}%"></i>`).join('')}</span><em><b>${k}</b>${k === b.length ? 'perfect' : `best ${b.length}`}</em></summary><p>${define(x.n, useful(x))}</p>${k === b.length ? '' : `<p>Shortest: ${define(x.n, b)}</p>`}</details>`; }).join('');
-  const word = [[0, 'Perfect day.'], [3, 'Surgical.'], [6, 'Sharp.'], [10, 'Clean.'], [15, 'Fair.'], [1e9, 'Blunt, but done.']].find(w => over <= w[0])[1];
-  $('verdict').textContent = over ? `${word} The shortest possible today was ${best}.` : `${word} Nobody can beat ${total}.`;
-  const h = Object.values(data.hist); let streak = 0, d = data.day.id; while (data.hist[d] !== undefined) { streak++; d--; }
+  const word = [[0, 'Perfect five.'], [3, 'Surgical.'], [6, 'Sharp.'], [10, 'Clean.'], [15, 'Fair.'], [1e9, 'Blunt, but done.']].find(w => over <= w[0])[1];
+  $('verdict').textContent = over ? `${word} The shortest possible was ${best}.` : `${word} Nobody can beat ${total}.`;
+  nextFive = nextFive || dealt(); $('b-new').firstElementChild.innerHTML = offer(`Five more, starting with ${fmt(nextFive[0])}`, nextFive[0]); $('b-new').before($('prize')); prize();
+  const h = Object.values(data.hist).flat(); let streak = 0, d = dayId(); if (data.hist[d] === undefined) d--; while (data.hist[d] !== undefined) { streak++; d--; }
   $('stats').innerHTML = [[streak, streak === 1 ? 'day in a row' : 'days in a row'], [h.length ? (h.reduce((a, b) => a + b, 0) / h.length).toFixed(1).replace('.0', '') : '', 'average'], [Object.keys(data.book).length, 'numbers defined']].map(s => `<div><dt>${s[1]}</dt><dd>${s[0]}</dd></div>`).join('');
-  clock();
 }
-const result = () => { const x = data.day, total = x.games.reduce((t, y) => t + cost(y), 0), best = x.games.reduce((t, y) => t + shortest(y.n).length, 0), home = /^https?:/.test(location.protocol) && !/^(localhost|127\.)/.test(location.hostname); return [`One of One, no. ${x.id + 1}`, ...x.games.map(y => `${trail(y).map(v => BARS[Math.round(7 * high(v))]).join('')} ${cost(y)}`), `${many(total, 'statement')}. Shortest possible: ${best}`, ...(home ? [location.origin + location.pathname] : [])].join('\n'); };
-function clock() { if (view !== 'sum') return; const turned = dayId() !== data.day.id; $('b-new').hidden = !turned; $('next').hidden = turned; if (turned) return; const n = new Date(), s = Math.max(0, Math.floor((new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n) / 1000)), z = v => String(v).padStart(2, '0'); $('next').textContent = `Next five in ${z(Math.floor(s / 3600))}:${z(Math.floor(s / 60) % 60)}:${z(s % 60)}`; }
-setInterval(clock, 1000);
+const result = () => { const x = data.run, total = x.reduce((t, y) => t + cost(y), 0), best = x.reduce((t, y) => t + shortest(y.n).length, 0), home = /^https?:/.test(location.protocol) && !/^(localhost|127\.)/.test(location.hostname); return ['One of One', ...x.map(y => `${fmt(y.n)} ${trail(y).map(v => BARS[Math.round(7 * high(v))]).join('')} ${cost(y)}`), `${many(total, 'statement')}. Shortest possible: ${best}`, ...(home ? [location.origin + location.pathname] : [])].join('\n'); };
 
 /* ---------- All 1,000 ---------- */
 function entry(typing) {
@@ -483,7 +622,7 @@ function entry(typing) {
   $('entry').textContent = e ? `${define(spot, e.c)} ${many(e.k, 'statement')}${e.p ? ', perfect.' : `. It can be done in ${shortest(spot).length}.`}` : `Not defined yet. ${fmt(spot)} can be done in ${shortest(spot).length}.`;
   $('b-def').firstElementChild.textContent = `${e ? 'Try' : 'Define'} ${fmt(spot)}${e ? ' again' : ''}`; if (view === 'book') draw();
 }
-function book() { show('book'); $('b-back').textContent = data.day.games.every(isDone) ? 'Today\u2019s result' : 'Back to today'; measure(); for (const d of dots) if (d.s !== 1) { d.s = 1; d.x = d.hx; d.y = d.hy; d.r = 0; } hold = 0; aim(); entry(); if (calm.matches) settle(); go(); }
+function book() { show('book'); $('b-back').textContent = data.run.every(isDone) ? 'Your result' : 'Back to your five'; measure(); for (const d of dots) if (d.s !== 1) { d.s = 1; d.x = d.hx; d.y = d.hy; d.r = 0; } hold = land = 0; aim(); entry(); if (calm.matches) settle(); go(); }
 const goTo = n => { spot = Math.max(1, Math.min(MAX, n || 1)); entry(); };
 const near2 = e => { const b = cv.getBoundingClientRect(), c = Math.max(0, Math.min(cols - 1, Math.round((e.clientX - b.left - ox) / gx))), r = Math.max(0, Math.min(rows - 1, Math.round((e.clientY - b.top - oy) / gy))); return r * cols + c + 1; };
 let drag = false; cv.addEventListener('pointerdown', e => { if (view === 'book') { drag = true; goTo(near2(e)); } }); addEventListener('pointermove', e => { if (drag && view === 'book') goTo(near2(e)); }); addEventListener('pointerup', () => drag = false); addEventListener('pointercancel', () => drag = false);
@@ -502,25 +641,37 @@ $('p-play').addEventListener('click', e => {
 $('say').onclick = () => { if (left === 1 || view !== 'play') return; if (pick.k < 0) { voice('Pick a kind of number first, like prime or square.'); return; } say(code(pick.o, pick.k, pick.no)); };
 let sure = 0; const unsure = () => { clearTimeout(sure); sure = 0; $('b-hint').textContent = 'Hint'; $('b-hint').classList.remove('sure'); };
 $('b-hint').onclick = () => { if (left === 1 || view !== 'play') return; if (!sure) { $('b-hint').textContent = 'Costs 2. Sure?'; $('b-hint').classList.add('sure'); sure = setTimeout(unsure, 3500); return; } unsure(); say(bestNext(g.n, crowd), 2); };
-$('b-next').onclick = () => free ? playFree(surprise()) : today(); $('b-home').onclick = $('b-quit').onclick = () => today(); $('b-pick').onclick = () => { spot = g.n; book(); }; $('b-new').onclick = () => today(true);
+$('b-next').onclick = () => free ? playFree(nextFree) : today(); $('b-home').onclick = $('b-quit').onclick = () => today(); $('b-pick').onclick = () => { spot = g.n; book(); }; $('b-new').onclick = () => today(true);
 $('b-book').onclick = () => view === 'book' ? today() : (spot = g ? g.n : spot, book()); $('b-free').onclick = () => { spot = surprise(); book(); }; $('b-back').onclick = () => today();
 $('b-dec').onclick = () => { tick(); goTo(spot - 1); }; $('b-inc').onclick = () => { tick(); goTo(spot + 1); }; $('b-any').onclick = () => { tick(); goTo(surprise()); }; $('b-def').onclick = () => playFree(spot);
 $('num').oninput = e => { const n = +e.target.value.replace(/\D/g, ''); if (n >= 1 && n <= MAX) { spot = n; entry(true); } }; $('num').onfocus = e => e.target.select(); $('num').onblur = () => entry(); $('num').onkeydown = e => { if (e.key === 'Enter') { e.target.blur(); playFree(spot); } };
-$('b-copy').onclick = async () => { const t = result(), s = $('b-copy').firstElementChild; try { await navigator.clipboard.writeText(t); s.textContent = 'Copied'; setTimeout(() => s.textContent = 'Copy result to share', 1800); } catch { $('clip').hidden = false; $('clip').value = t; $('clip').focus(); $('clip').select(); } };
+$('b-copy').onclick = async () => { const t = result(), s = $('b-copy'); try { await navigator.clipboard.writeText(t); s.textContent = 'Copied'; setTimeout(() => s.textContent = 'Copy result', 1800); } catch { $('clip').hidden = false; $('clip').value = t; $('clip').focus(); $('clip').select(); } };
 $('b-help').onclick = () => { $('help').showModal(); $('help').scrollTop = 0; }; $('b-close').onclick = () => $('help').close(); $('help').onclick = e => { if (e.target === $('help')) $('help').close(); };
+document.querySelector('main').addEventListener('click', skip);
+function shelf() {
+  const own = cardOf(data.stamps), c = data.crown; $('looks-p').textContent = own.need ? `You have ${own.looks} of ${LOOKS.length}. ${many(own.need - own.have, 'more stamp')} for the next one.` : `You have all ${LOOKS.length}.`;
+  $('shelf').innerHTML = LOOKS.map((L, i) => `<button class="look" type="button" data-look="${i}" aria-pressed="${i === data.look}"${i < own.looks ? '' : ` disabled aria-label="${i === own.looks ? 'Next look' : 'Hidden look'}"`}><canvas></canvas>${i < own.looks ? L.name : i === own.looks ? 'Next' : ''}</button>`).join('');
+  document.querySelectorAll('#shelf canvas').forEach((el, i) => mini(el, i, i < own.looks ? '' : i === own.looks ? 'next' : 'hidden'));
+  $('looks-c').textContent = c.best ? `${c.n ? `You have held the crown for ${many(c.n, 'number')}${c.slip ? ', and it is slipping' : ''}.` : 'The crown is up for grabs.'} Your best run is ${c.best}.` : 'Finish within one of the shortest to take the crown.';
+}
+$('b-look').onclick = () => { $('looks').showModal(); $('looks').scrollTop = 0; shelf(); }; $('b-worn').onclick = () => $('looks').close(); $('looks').onclick = e => { if (e.target === $('looks')) $('looks').close(); };
+$('shelf').onclick = e => { const b = e.target.closest('.look'); if (!b || b.disabled) return; data.look = worn = +b.dataset.look; tick(); keep(); badge(); for (const x of document.querySelectorAll('.look')) x.setAttribute('aria-pressed', x === b); go(); };
 const mute = () => { $('waves').style.display = data.mute ? 'none' : ''; $('slash').style.display = data.mute ? '' : 'none'; $('b-mute').setAttribute('aria-label', data.mute ? 'Sound is off' : 'Sound is on'); };
 $('b-mute').onclick = () => { data.mute = !data.mute; mute(); keep(); tick(); };
 
 /* ---------- Start ---------- */
 function start() {
   try { data = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
-  data = { book: {}, hist: {}, day: null, free: null, mute: false, ...data }; paint(); mute();
-  const n = +location.hash.slice(1); today(true); if (Number.isInteger(n) && n >= 1 && n <= MAX) playFree(n);
-  new ResizeObserver(() => { if (!cv.clientWidth || cv.clientWidth === W && cv.clientHeight === H) return; measure(); aim(); if (view !== 'done' || calm.matches) settle(); heading(); go(); }).observe($('box'));
-  const recolour = () => { paint(); go(); }; matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolour); new MutationObserver(recolour).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+  data = { book: {}, hist: {}, run: null, free: null, mute: false, crown: { n: 0, slip: false, best: 0 }, ...data }; delete data.day; paint(); mute();
+  if (data.stamps === undefined) { data.stamps = Object.entries(data.book).reduce((t, [n, e]) => t + (e.p ? 3 : worth(+n, e.k)), 0); data.look = MAX; } // numbers finished before there were stamps still count
+  data.look = Math.min(data.look, cardOf(data.stamps).looks - 1);
+  let same = false; try { same = !!sessionStorage.getItem(KEY); sessionStorage.setItem(KEY, 1); } catch {}
+  const n = +location.hash.slice(1); today(!(same && data.run && begun() && !data.run.every(isDone))); badge(); if (Number.isInteger(n) && n >= 1 && n <= MAX) playFree(n);
+  new ResizeObserver(() => { if (!cv.clientWidth || cv.clientWidth === W && cv.clientHeight === H) return; const winning = won && /play|done/.test(view) && !calm.matches; measure(); if (!winning || won.landed) aim(); if (!winning) settle(); heading(); go(); }).observe($('box')); // settling a win that is still falling would cancel it
+  const recolour = () => { paint(); badge(); tease(...teased); if ($('looks').open) shelf(); go(); }; matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolour); new MutationObserver(recolour).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
   if (document.fonts) document.fonts.ready.then(() => { heading(); go(); });
   addEventListener('hashchange', () => { const m = +location.hash.slice(1); if (Number.isInteger(m) && m >= 1 && m <= MAX && !(g && free && g.n === m)) playFree(m); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && !free && view !== 'book' && dayId() !== data.day.id && view === 'play' && !data.day.games.some(x => x.said.length)) today(true); });
+  let away = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) away = Date.now(); else if (Date.now() - away > 18e5 && !free && view === 'play' && !begun()) today(true); }); // back after half an hour is a new visit too
 }
 start();
 }
