@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One of One</title>
+<meta name="description" content="A daily number game. Say true things about your number until nothing else from 1 to 1,000 fits. Fewest statements wins.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="One of One">
+<meta property="og:description" content="A daily number game. Say true things about your number until nothing else from 1 to 1,000 fits. Fewest statements wins.">
+<meta property="og:url" content="https://jastudentlife.github.io/OneOfOne/">
+<meta property="og:image" content="https://jastudentlife.github.io/OneOfOne/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="144 is 1 of 1,000: a field of black dots with one red dot">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fdfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151413" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="One of One">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..800&display=swap">
+<style>
+/* One rule for colour: red is your number and the button that speaks for it. Everything else is neutral. */
+:root{color-scheme:light dark;--room:light-dark(#fdfcfb,#151413);--ink:light-dark(#1b1a18,#f0ede7);--dot:light-dark(#2b2927,#bab5ab);--faint:light-dark(#d6d2ca,#3c3935);--mute:light-dark(#625e57,#a9a398);
+--one:light-dark(#cb3a22,#f2694f);--onone:light-dark(#fff,#1f0f0a);--press:light-dark(#c63720,#cb432a);--case:light-dark(#e3dfd9,#22201d);--key:light-dark(#faf9f7,#3a3733);--open:light-dark(#d0cbc2,#2e2b27);--lip:light-dark(#b9b3a8,#0f0e0d);--kh:clamp(38px,5.7vh,46px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;display:flex;flex-direction:column;background:var(--room);color:var(--ink);font:16px/1.4 "Host Grotesk","Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}button{border:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--one);outline-offset:2px}
+p{margin:0}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-view="play">
+
+<style>
+header{display:flex;align-items:center;gap:2px;padding:4px 8px 0 16px;font-weight:700;font-size:17px;letter-spacing:-.01em}
+header>span{flex:1}
+header button{width:44px;height:44px;border-radius:50%;background:none;display:grid;place-items:center;font-weight:700;font-size:18px}
+header button:hover{background:light-dark(#efece7,#262421)}header #b-home{width:auto;padding:0 12px;margin-left:-12px;border-radius:12px;font-size:17px;letter-spacing:-.01em}header svg{width:22px;height:22px;fill:currentColor}
+header button[aria-pressed=true]{background:var(--ink);color:var(--room)}
+</style>
+<header>
+  <button id="b-home" type="button" title="Today's five">One of One</button><span></span>
+  <button id="b-book" type="button" aria-pressed="false" aria-label="All 1,000 numbers" title="All 1,000 numbers"><svg viewBox="0 0 22 22"><circle cx="4" cy="4" r="2.3"/><circle cx="11" cy="4" r="2.3"/><circle cx="18" cy="4" r="2.3"/><circle cx="4" cy="11" r="2.3"/><circle cx="11" cy="11" r="3.4" fill="var(--one)"/><circle cx="18" cy="11" r="2.3"/><circle cx="4" cy="18" r="2.3"/><circle cx="11" cy="18" r="2.3"/><circle cx="18" cy="18" r="2.3"/></svg></button>
+  <button id="b-help" type="button" aria-label="How to play" title="How to play">?</button>
+  <button id="b-mute" type="button" aria-label="Sound" title="Sound"><svg viewBox="0 0 22 22"><path d="M3 8h4l5-4v14l-5-4H3z"/><path id="waves" d="M15 7.5a5 5 0 0 1 0 7M17.6 5a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path id="slash" d="M15 8.5l5 5M20 8.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+</header>
+
+<style>
+main{flex:1;display:flex;flex-direction:column}
+#room{flex:1 1 auto;display:flex;flex-direction:column;padding:2px 16px 0}
+#bar{display:flex;align-items:center;justify-content:space-between;min-height:26px;color:var(--mute);font-size:14px}
+#card{display:flex;gap:5px;margin:0;padding:0;list-style:none}
+#card li{width:25px;height:25px;border-radius:50%;border:1.5px solid var(--faint);display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--ink)}
+#card .now{border-color:var(--one);border-width:2px}#card .ok{background:var(--ink);border-color:var(--ink);color:var(--room)}#card .top{background:var(--one);border-color:var(--one);color:var(--onone)}
+h1{margin:4px 0 0;font-size:var(--big,38px);line-height:1.08;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+h1 b{color:var(--one);font-weight:inherit}
+#said{display:flex;gap:5px;margin:7px -16px 0;padding:0 16px;height:27px;list-style:none;overflow-x:auto;scrollbar-width:none;font-size:13px}
+#said::-webkit-scrollbar{display:none}
+#said li{flex:none;height:27px;padding:0 10px;border-radius:14px;background:light-dark(#efece7,#2a2825);display:flex;align-items:center;font-weight:500}
+#said .goal{background:none;padding:0;color:var(--mute);font-size:15px;font-weight:400}
+#said .no{background:none;color:var(--mute);text-decoration:line-through;box-shadow:inset 0 0 0 1.5px var(--faint)}
+#box{flex:1 1 0;min-height:148px;margin:0 -16px;position:relative}
+#floor{position:absolute;inset:0;width:100%;height:100%;display:block}
+[data-view=book] #floor{cursor:pointer;touch-action:none}
+#rows{display:none}[data-view=sum] #rows{display:block;padding:10px 0 14px}[data-view=sum] :is(#box,#said){display:none}[data-view=book] #said{display:none}
+.row{border-top:1px solid var(--faint)}.row:last-child{border-bottom:1px solid var(--faint)}
+.row summary{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;min-height:49px;cursor:pointer;list-style:none}.row summary::-webkit-details-marker{display:none}
+.row strong{font-size:21px;letter-spacing:-.02em;color:var(--one);font-variant-numeric:tabular-nums}
+.bars{display:flex;align-items:flex-end;gap:4px;height:32px}.bars i{width:18px;background:var(--dot);border-radius:2px;min-height:4px}.bars .same{background:none;box-shadow:inset 0 0 0 1.5px var(--mute)}.bars .last{background:var(--one)}
+.row em{font-style:normal;color:var(--mute);font-size:14px;text-align:right}.row em b{color:var(--ink);font-size:21px;margin-right:6px;font-variant-numeric:tabular-nums}
+.row p{padding:0 0 12px;font-size:15px;max-width:62ch}.row p+p{color:var(--mute)}
+</style>
+<main>
+<section id="room">
+  <div id="bar"><span id="where"></span><ol id="card"></ol></div>
+  <h1 id="head"></h1>
+  <ul id="said" aria-label="Said so far"></ul>
+  <div id="box"><canvas id="floor" role="img" aria-label="A field of 1,000 dots, one for each number"></canvas></div>
+  <div id="rows"></div>
+</section>
+
+<style>
+#case{flex:none;background:var(--case);padding:11px 16px 14px}
+.wrap{max-width:780px;margin:0 auto}.wrap>div{display:none;flex-direction:column}
+[data-view=play] #p-play,[data-view=done] #p-done,[data-view=sum] #p-sum,[data-view=book] #p-book{display:flex}
+.talk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;min-height:44px;margin-bottom:9px}
+#voice{font-size:15px;line-height:1.35}#voice b{font-weight:700}
+#b-hint{height:32px;padding:0 12px;border-radius:16px;background:none;box-shadow:inset 0 0 0 1.5px light-dark(#a9a398,#5a554e);font-size:14px;font-weight:600;position:relative}#b-hint::after{content:"";position:absolute;inset:-6px}
+#b-hint.sure{background:var(--ink);color:var(--room);box-shadow:none}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:9px}
+.key{height:var(--kh);padding:0 2px;border-radius:10px;background:var(--key);box-shadow:0 2px 0 var(--lip);font-size:clamp(11.4px,3.55vw,15px);font-weight:500;letter-spacing:-.01em;white-space:nowrap}
+#openers .key{background:var(--open)}
+.key:active,.key[aria-pressed=true]{transform:translateY(2px);box-shadow:none}
+.key[aria-pressed=true],#openers .key[aria-pressed=true]{background:var(--ink);color:var(--room)}
+#mults{grid-template-columns:repeat(8,minmax(0,1fr));margin:0 0 11px}#mults .key{border-radius:99px;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.keys label,.of{grid-column:1/-1;font-size:14px;line-height:1.1;color:var(--mute)}
+.go{width:100%;min-height:58px;padding:7px 18px;border-radius:14px;background:var(--press);color:#fff;font-size:17px;line-height:1.2;font-weight:600;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:14px;box-shadow:0 2px 0 light-dark(#8f2412,#0f0e0d)}
+.go:active{transform:translateY(2px);box-shadow:none}.go svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#say{position:sticky;bottom:8px}#say:not(.ready){background:var(--open);color:var(--ink);box-shadow:none}#say:not(.ready) svg{opacity:.35}
+.blank{display:inline-block;width:3.6em;border-bottom:2.5px solid currentColor;opacity:.4;vertical-align:-1px}
+.alt{min-height:46px;padding:0 18px;border-radius:12px;background:var(--key);box-shadow:0 2px 0 var(--lip);font-weight:600}.alt:active{transform:translateY(2px);box-shadow:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}div>.go+.two{margin-top:10px}#p-done>.two{margin-top:-4px}
+#p-done,#p-sum,#p-book{gap:14px;padding-top:4px}
+#def{font-size:clamp(20px,6.1vw,27px);line-height:1.2;letter-spacing:-.02em;font-weight:600;text-wrap:pretty}#def.long{font-size:clamp(18px,5.2vw,23px)}
+#tally{font-size:16px}#tally b{font-size:21px}
+#other summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px;list-style:none}#other summary::-webkit-details-marker{display:none}#other p{font-size:15px;color:var(--mute);padding-top:2px}
+#verdict{font-size:clamp(18px,5vw,22px);line-height:1.28;font-weight:500}
+#stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0}#stats div{display:flex;flex-direction:column-reverse}#stats dt{font-size:14px;color:var(--mute);line-height:1.2}#stats dd{margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#next{font-variant-numeric:tabular-nums;color:var(--mute);text-align:center}
+#clip{width:100%;height:150px;border:0;border-radius:10px;padding:10px;font-size:16px;background:var(--key)}
+.dial{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px}.dial .alt{padding:0;font-size:24px;border-radius:50%;height:52px}
+#num{height:52px;border:0;border-radius:12px;background:var(--room);text-align:center;font-size:26px;font-weight:700;letter-spacing:-.02em;width:100%;font-variant-numeric:tabular-nums}
+#entry{font-size:16px;line-height:1.35;min-height:44px}
+@media(min-width:900px),(min-width:740px) and (max-height:540px){
+  main{display:grid;grid-template-columns:minmax(0,1fr) minmax(400px,440px)}header{padding:8px 16px 4px 32px}#room{padding:10px 32px 0}#box{margin:0 -32px}#said{margin-inline:-32px;padding-inline:32px;margin-top:12px}
+  #case{padding:28px 28px 32px;display:grid;align-items:center}.wrap{width:100%}:root{--kh:46px}.talk{min-height:64px}#voice{font-size:17px}[data-view=sum] #rows{padding-top:24px;max-width:760px}.bars i{width:26px}
+}
+@media(max-height:690px) and (max-width:899px){:root{--kh:34px}header{padding-top:0}header button{height:40px}#bar{min-height:25px}h1{margin-top:0}#said{margin-top:4px}#box{min-height:104px}#case{padding:8px 16px 10px}.talk{margin-bottom:6px;min-height:41px}#voice{font-size:14.5px}.keys{gap:5px;margin-bottom:7px}#mults{margin-bottom:8px}.go{min-height:50px}}
+</style>
+<section id="case"><div class="wrap">
+  <div id="p-play">
+    <div class="talk"><p id="voice" aria-live="polite"></p><button id="b-hint" type="button">Hint</button></div>
+    <div class="keys" id="openers" role="group" aria-label="How the sentence starts"></div>
+    <div class="keys" id="kinds" role="group" aria-label="Kind of number"></div>
+    <div class="keys" id="mults" role="group" aria-label="Multiple of"><span class="of">a multiple of</span></div>
+    <button class="go" id="say" type="button"><span id="line"></span><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 11h14M12 5l6 6-6 6"/></svg></button>
+  </div>
+  <div id="p-done">
+    <p id="def"></p>
+    <div><p id="tally"></p><details id="other"><summary>Show me a shortest one</summary><p id="short"></p></details></div>
+    <button class="go" id="b-next" type="button"><span></span><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 11h14M12 5l6 6-6 6"/></svg></button>
+    <div class="two" id="b-row"><button class="alt" id="b-pick" type="button">Pick a number</button><button class="alt" id="b-quit" type="button">Back to today</button></div>
+  </div>
+  <div id="p-sum">
+    <p id="verdict"></p>
+    <button class="go" id="b-copy" type="button"><span>Copy result to share</span><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M8 7V4h10v11h-3M4 7h11v11H4z"/></svg></button><textarea id="clip" readonly hidden aria-label="Result to copy"></textarea>
+    <dl id="stats"></dl>
+    <button class="alt" id="b-new" type="button" hidden>Play the new five</button>
+    <button class="alt" id="b-free" type="button">Play any number</button>
+    <p id="next"></p>
+  </div>
+  <div id="p-book">
+    <div class="dial"><button class="alt" id="b-dec" type="button" aria-label="One lower">&minus;</button><input id="num" type="text" inputmode="numeric" autocomplete="off" maxlength="5" aria-label="A number from 1 to 1,000"><button class="alt" id="b-inc" type="button" aria-label="One higher">+</button></div>
+    <p id="entry"></p>
+    <div><button class="go" id="b-def" type="button"><span></span><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 11h14M12 5l6 6-6 6"/></svg></button>
+    <div class="two"><button class="alt" id="b-any" type="button">Surprise me</button><button class="alt" id="b-back" type="button">Back to today</button></div></div>
+  </div>
+</div></section>
+</main>
+
+<style>
+dialog{border:0;padding:0;width:min(560px,100% - 24px);max-height:min(760px,100% - 24px);border-radius:18px;background:var(--room);color:var(--ink);box-shadow:0 20px 60px #0006}dialog::backdrop{background:#0008}
+.sheet{padding:22px 22px 24px}.sheet h2{outline:0;margin:0 0 10px;font-size:28px;line-height:1.1;letter-spacing:-.03em}.sheet h3{margin:22px 0 6px;font-size:18px}.sheet p{margin:0 0 10px;max-width:56ch}
+.sheet dl{margin:0}.sheet dl div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:8px 0;border-top:1px solid var(--faint)}.sheet dt{font-weight:600}.sheet dd{margin:0;font-size:15px;color:var(--mute)}
+</style>
+<dialog id="help" aria-labelledby="help-t"><div class="sheet">
+  <h2 id="help-t" tabindex="-1" autofocus>How to play</h2>
+  <p>Your number starts as 1 of 1,000. Say something true about it, and every number that does not fit drops out.</p>
+  <p>Keep going until yours is 1 of 1. Fewest statements wins.</p>
+  <p>A false statement still costs one. So does a true one that moves nobody. A hint costs 2.</p>
+  <p>Every number from 1 to 1,000 can be done in four statements or fewer. Match the shortest possible and it turns red: perfect.</p>
+  <h3>Getting good</h3>
+  <p>Rare beats obvious. 500 of the numbers are multiples of 2, but only 10 are cubes.</p>
+  <p>Look next door too. 255 seems plain, but it is 1 less than a power of 2, and only 9 numbers can say that.</p>
+  <p>Once the crowd is small you can see who is left. Find what they do not share with yours. That is what "not" is for.</p>
+  <h3>The words</h3>
+  <dl id="words"></dl>
+  <p style="margin:12px 0 18px">Only numbers from 1 up count, so 0 is never a square or a multiple here.</p>
+  <button class="go" id="b-close" type="button"><span>Play</span></button>
+</div></dialog>
+
+<script>
+/* ---------- Game logic: numbers, sentences, proofs, solver ---------- */
+const MAX = 1000;
+const fmt = n => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
+const digits = n => [...String(n)].map(Number);
+const backwards = n => +[...String(n)].reverse().join('');
+const digitSum = n => digits(n).reduce((a, b) => a + b, 0);
+const sup = n => [...String(n)].map(d => '\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079'[d]).join('');
+const list = (next, top = 2600) => { const a = []; for (let i = 1, v; (v = next(i, a)) <= top; i++) a.push(v); return a; };
+const SQUARES = list(i => i * i), CUBES = list(i => i ** 3), TRIANGLES = list(i => i * (i + 1) / 2), POWERS = list(i => 2 ** (i - 1));
+const FIBS = list((i, a) => i < 3 ? i : a[i - 2] + a[i - 3]);
+const product = n => { const f = factors(n); return f.length < 4 ? f.join(' \u00d7 ') : [...new Set(f)].map(p => { const e = f.filter(q => q === p).length; return e > 1 ? p + sup(e) : p; }).join(' \u00d7 '); };
+function factors(n) { const f = []; for (let p = 2; p * p <= n; p++) while (n % p === 0) { f.push(p); n /= p; } if (n > 1) f.push(n); return f; }
+const between = (set, what) => n => { const i = set.findIndex(v => v > n); return `the ${what} jump from ${fmt(set[i - 1])} to ${fmt(set[i])}`; };
+
+/* Each kind: key label, words for a sentence, what it means, test, and a proof for yes and for no. Zero never counts. */
+const KINDS = [
+  { key: 'prime', a: 'a prime', about: 'Prime: only 1 and itself divide it. 2, 3, 5, 7, 11, 13 ...',
+    test: n => n > 1 && factors(n).length === 1,
+    yes: n => n < 25 ? `only 1 and ${n} divide ${n}` : `nothing from 2 to ${Math.floor(Math.sqrt(n))} divides ${fmt(n)}`,
+    no: n => n === 1 ? '1 has just one divisor, and a prime needs two' : `${fmt(n)} = ${product(n)}` },
+  { key: 'square', a: 'a square', about: 'Square: a number times itself. 1, 4, 9, 16, 25, 36 ...',
+    test: n => SQUARES.includes(n), yes: n => `${fmt(n)} = ${Math.round(n ** .5)} \u00d7 ${Math.round(n ** .5)}`, no: between(SQUARES, 'squares') },
+  { key: 'cube', a: 'a cube', about: 'Cube: a number times itself, then times itself again. 1, 8, 27, 64 ...',
+    test: n => CUBES.includes(n), yes: n => { const r = Math.round(Math.cbrt(n)); return `${fmt(n)} = ${r} \u00d7 ${r} \u00d7 ${r}`; }, no: between(CUBES, 'cubes') },
+  { key: 'triangular', a: 'a triangular number', about: 'Triangular: 1 + 2 + 3 and so on. 1, 3, 6, 10, 15, 21 ...',
+    test: n => TRIANGLES.includes(n),
+    yes: n => { const k = TRIANGLES.indexOf(n) + 1; return k === 1 ? '1 is where the triangular numbers start' : `${k < 5 ? Array.from({ length: k }, (_, i) => i + 1).join(' + ') : `1 + 2 + ... + ${k}`} = ${fmt(n)}`; },
+    no: between(TRIANGLES, 'triangular numbers') },
+  { key: 'power of 2', a: 'a power of 2', about: 'Power of 2: start at 1 and keep doubling. 1, 2, 4, 8, 16, 32 ...',
+    test: n => POWERS.includes(n), yes: n => `${fmt(n)} = 2${sup(Math.round(Math.log2(n)))}`, no: between(POWERS, 'powers of 2') },
+  { key: 'Fibonacci', a: 'a Fibonacci number', about: 'Fibonacci: add the last two to get the next. 1, 2, 3, 5, 8, 13 ...',
+    test: n => FIBS.includes(n), yes: n => { const i = FIBS.indexOf(n); return i < 2 ? `the Fibonacci list starts 1, 2` : `${fmt(n)} = ${FIBS[i - 2]} + ${FIBS[i - 1]}`; }, no: between(FIBS, 'Fibonacci numbers') },
+  { key: 'palindrome', a: 'a palindrome', about: 'Palindrome: reads the same both ways. 7, 22, 131, 484 ...',
+    test: n => String(n) === [...String(n)].reverse().join(''), yes: n => n < 10 ? `a single digit reads the same both ways` : `${n} reads the same both ways`, no: n => `${n} backwards is ${[...String(n)].reverse().join('')}` },
+  { key: 'climber', a: 'a climber', about: 'Climber: each digit is bigger than the one before. 7, 29, 159 ...',
+    test: n => digits(n).every((d, i, a) => !i || a[i - 1] < d), yes: n => n < 10 ? `a single digit counts as a climber` : digits(n).join(' < '),
+    no: n => { const d = digits(n), i = d.findIndex((x, j) => j && d[j - 1] >= x); return `in ${n}, a ${d[i - 1]} is followed by a ${d[i]}`; } },
+  ...[2, 4, 5, 7, 8, 9, 11, 12].map(k => ({ key: String(k), a: `a multiple of ${k}`, mult: k, about: `Multiples of ${k}: ${[1, 2, 3, 4, 5].map(i => i * k).join(', ')} ...`,
+    test: n => n % k === 0, yes: n => `${fmt(n)} = ${k} \u00d7 ${n / k}`, no: n => n < k ? `the multiples of ${k} start at ${k}` : `${fmt(n)} = ${k} \u00d7 ${Math.floor(n / k)} + ${n % k}` })),
+];
+
+/* Each opener turns n into another number, then the kind is checked on that number. */
+const near = d => { const far = Math.abs(d), word = far === 1 ? 'One' : 'Two', key = `${far} ${d < 0 ? 'more' : 'less'} than`;
+  return { key, of: n => n + d, say: (n, no, a) => `${fmt(n)} is ${no}${key} ${a}`, that: (no, a) => `is ${no}${key} ${a}`,
+    step: n => `${fmt(n)} ${d < 0 ? '\u2212' : '+'} ${far} = ${fmt(n + d).replace('-', '\u2212')}`,
+    ask: n => n + d < 1 ? `${word} below ${n} is not a number we count here.` : `${word} ${d < 0 ? 'below' : 'above'} ${fmt(n)} is ${fmt(n + d)}. What kind of number is ${fmt(n + d)}?` }; };
+const OPENERS = [
+  { key: 'is', of: n => n, say: (n, no, a) => `${fmt(n)} is ${no}${a}`, that: (no, a) => `is ${no}${a}`, step: () => '', ask: n => `What kind of number is ${fmt(n)}?` },
+  { key: 'backwards is', of: backwards, say: (n, no, a) => `${n} backwards is ${no}${a}`, that: (no, a) => `is ${no}${a} backwards`,
+    step: n => `${n} backwards is ${[...String(n)].reverse().join('')}${n % 10 ? '' : `, so ${backwards(n)}`}`,
+    ask: n => `${n} backwards is ${[...String(n)].reverse().join('')}. What kind of number is ${backwards(n)}?` },
+  { key: 'digits add to', of: digitSum, say: (n, no, a) => `The digits of ${n} ${no ? 'do not ' : ''}add to ${a}`, that: (no, a) => `has digits that ${no ? 'do not ' : ''}add to ${a}`,
+    step: n => n < 10 ? `${n} has one digit` : `${digits(n).join(' + ')} = ${digitSum(n)}`,
+    ask: n => `${n < 10 ? `The only digit is ${n}` : `${digits(n).join(' + ')} = ${digitSum(n)}`}. What kind of number is ${digitSum(n)}?` },
+  near(-1), near(1), near(-2), near(2),
+];
+
+/* A sentence is one number: opener * 16 + kind, plus 112 when it says "not". */
+const NOT = OPENERS.length * KINDS.length;
+const code = (o, k, no) => o * KINDS.length + k + (no ? NOT : 0);
+const parts = c => ({ o: Math.floor(c % NOT / KINDS.length), k: c % NOT % KINDS.length, no: c >= NOT });
+const sentence = (n, c) => { const { o, k, no } = parts(c); return OPENERS[o].say(n, no ? 'not ' : '', KINDS[k].a); };
+const clause = c => { const { o, k, no } = parts(c); return OPENERS[o].that(no ? 'not ' : '', KINDS[k].a); };
+const HOLDS = OPENERS.map(op => KINDS.map(kind => { const a = new Uint8Array(MAX + 1); for (let n = 1; n <= MAX; n++) { const v = op.of(n); a[n] = v > 0 && kind.test(v) ? 1 : 0; } return a; }));
+const isTrue = (n, c) => { const { o, k, no } = parts(c); return !!HOLDS[o][k][n] !== no; };
+function proof(n, c) {
+  const { o, k } = parts(c), v = OPENERS[o].of(n), kind = KINDS[k];
+  if (v < 1) return `${OPENERS[o].step(n)}, and only numbers from 1 up count here`;
+  const why = kind.test(v) ? kind.yes(v) : kind.no(v), step = OPENERS[o].step(n);
+  return step ? `${step}, and ${why}` : why;
+}
+function define(n, codes) {
+  const c = codes.map(clause), text = c.length < 2 ? c[0] : c.length === 2 ? c.join(' and ') : `${c.slice(0, -1).join(', ')}, and ${c[c.length - 1]}`;
+  return `${fmt(n)} is the only number from 1 to 1,000 that ${text}.`;
+}
+
+/* Crowds are bit sets, 1,001 bits each, so a cut is a handful of ANDs. */
+const WORDS = 32, ones = x => { x -= x >>> 1 & 0x55555555; x = (x & 0x33333333) + (x >>> 2 & 0x33333333); return Math.imul(x + (x >>> 4) & 0x0f0f0f0f, 0x01010101) >>> 24; };
+const EVERYONE = new Int32Array(WORDS); for (let n = 1; n <= MAX; n++) EVERYONE[n >> 5] |= 1 << (n & 31);
+const CROWD = Array.from({ length: 2 * NOT }, (_, c) => { const b = new Int32Array(WORDS); for (let n = 1; n <= MAX; n++) if (isTrue(n, c)) b[n >> 5] |= 1 << (n & 31); return b; });
+const meet = (a, b) => { const o = new Int32Array(WORDS); for (let w = 0; w < WORDS; w++) o[w] = a[w] & b[w]; return o; };
+const size = b => { let c = 0; for (let w = 0; w < WORDS; w++) c += ones(b[w]); return c; };
+const sizeOf = (a, b) => { let c = 0; for (let w = 0; w < WORDS; w++) { const v = a[w] & b[w]; if (v) c += ones(v); } return c; };
+const inCrowd = (b, n) => b[n >> 5] >>> (n & 31) & 1;
+
+/* How plain a sentence reads: used to pick the nicest of equally short definitions. */
+const plain = c => { const { o, k, no } = parts(c); return (no ? 6 : 0) + [0, 2, 2, 1, 1, 2, 2][o] + (k < 7 ? 0 : k === 7 ? 1 : 2); };
+const truths = n => CROWD.map((b, c) => c).filter(c => isTrue(n, c) && size(CROWD[c]) < MAX);
+
+/* The best next sentence for a crowd: smallest crowd left, then the plainest words. */
+function bestNext(n, crowd) {
+  let best = -1, low = Infinity;
+  for (const c of truths(n)) { const s = sizeOf(crowd, CROWD[c]) * 20 + plain(c); if (s < low) { low = s; best = c; } }
+  return best;
+}
+
+/* Shortest possible definition of n: always branch on the neighbour that is hardest to shake off,
+   deepen one sentence at a time, and among equally short definitions keep the plainest. */
+const known = {};
+function shortest(n) {
+  if (known[n]) return known[n];
+  const all = truths(n), cost = {}; all.forEach(c => cost[c] = plain(c));
+  const rivals = []; for (let m = 1; m <= MAX; m++) if (m !== n) rivals.push([m, all.filter(c => !isTrue(m, c))]);
+  rivals.sort((a, b) => a[1].length - b[1].length);
+  let found = null, low = Infinity;
+  const go = (crowd, left, path, p) => {
+    if (!crowd.length) { if (p < low) { low = p; found = path; } return; }
+    if (left) for (const c of crowd[0][1]) if (p + cost[c] < low) go(crowd.filter(r => isTrue(r[0], c)), left - 1, [...path, c], p + cost[c]);
+  };
+  for (let d = 1; d <= 6 && !found; d++) go(rivals, d, [], 0);
+  return known[n] = found && found.sort((a, b) => size(CROWD[a]) - size(CROWD[b]));
+}
+/* ---------- End of game logic ---------- */
+
+{
+/* ---------- The daily five: one list per slot, easy to hard, read by day number ---------- */
+const SLOTS = [
+'144 343 64 125 66 625 289 36 78 49 16 105 484 780 10 300 233 561 820 27 325 34 630 377 210 81 136 435 15 231 256 610 13 91 903 529 216 703 128 400 465 276 496 861 990 576 961 25 45 225 406 120 121 378 676 741 169 253 441 729 841 32 55 196 784 900 1000 89 324 100 361 666 153 171 512 190 987 528 595 946 351 21 28',
+'127 612 596 291 550 345 632 464 47 691 51 531 611 119 554 53 301 12 585 500 134 145 211 168 624 485 122 462 541 483 901 460 842 510 551 947 170 631 398 570 849 626 899 902 513 251 232 146 255 126 609 728 88 497 515 649 440 840 360 563 556 310 677 430 46 399 224 999 38 422 197 148 487 31 147 54 20 24 401 62 56 584 362 925 593 94 559 79 57 217 129 985 442 385 526 29 534 274 678 376 727 696 821 43 511 960 87 540 254 826 252 407 124 18 123 980 65 314 80 142 927 785 230 61 637 443 627 258 948 660 50 730 17 539 574 860 260 130 786 353 375 19 352 506 675 694 342 226 257 674 482 959 524 434 48 859 495 652 514 37 99 215 898 35 379 152 344 439 200 22 63 521 575 11 782 33 583 44 503 769 26 608 101 161 989 30 615 214 82 560 594 180 234 341 290 90 332 98 14 695 326 530 988 789 578 195 486 705 825 405 372 163 23 527 242 143 731 218 198 665 520 573 986 562 577',
+'843 263 598 930 829 533 522 768 923 743 890 156 889 208 962 778 519 749 175 783 433 131 830 870 553 160 568 692 876 911 363 792 86 83 846 693 569 650 824 688 588 548 910 42 827 402 298 736 309 791 629 97 77 720 564 605 420 750 775 444 116 419 505 287 587 967 838 445 59 991 489 241 502 250 446 167 589 781 537 628 358 408 725 886 517 106 543 413 70 103 397 281 107 322 516 173 863 648 758 618 58 463 240 552 897 739 68 264 288 879 245 647 350 958 280 359 209 498 659 982 272 323 275 654 819 566 452 565 538 679 475 132 192 586 395 138 466 604 154 992 866 658 271 308 40 102 155 571 223 262 259 194 177 133 885 305 597 776 266 997 888 904 518 704 542 191 636 839 998 235 365 384 639 742 188 523 296 302 219 799 75 806 651 697 800 546 370 299 270 265 151 504 449 135 614 386 189 525 862 581 354 714 277 137 181 426 104 508 867 672 817 501 940 805 494 567 945 706 307 278 423 273 416 456 110',
+'877 670 747 761 607 592 297 680 738 453 746 391 313 640 606 828 404 238 687 374 600 507 804 76 547 616 381 638 580 633 864 390 480 795 467 321 182 183 109 320 984 921 912 935 367 645 924 60 436 493 295 221 951 667 590 294 787 684 199 139 835 979 206 455 701 429 803 970 39 185 415 874 335 905 644 112 166 373 41 944 868 473 582 664 544 690 174 735 246 113 865 699 994 773 884 532 698 412 579 848 432 284 340 469 771 770 557 311 317 938 380 700 229 937 355 655 118 239 662 983 917 450 164 545 794 798 764 685 327 922 635 476 793 461 227 472 203 881 364 745 681 755 383 816 971 591 431 424 212 718 71 673 488 661 686 949 716 815 425 471 757 790 304 72 172 656 740 668 237 329 293 92 67 975 847 671 779 856 857 875 165 974 966 179 920 976 236 719 969 410 468 845 950 396 926 646 478 952 702 428 394 623 331 457 818 602 392 882 934 802 458 244 334 52 869 285 978 349 880 279 796 69 617 336 371',
+'777 756 268 766 282 509 158 939 981 909 752 751 850 479 427 709 836 84 657 883 753 114 993 157 933 159 808 895 339 936 150 767 956 643 831 931 95 474 964 811 448 382 724 389 801 814 712 858 261 149 454 834 619 490 722 855 438 140 417 854 896 499 887 393 878 891 178 470 872 318 330 228 932 810 634 995 315 726 772 941 732 957 247 204 873 536 621 853 977 953 929 622 765 555 832 357 108 603 893 249 115 202 269 707 762 844 437 710 919 388 207 813 162 418 346 283 186 248 943 833 286 187 968 620 788 737 414 908 907 599 193 491 760 549 996 319 220 451 892 312 205 914 356 222 663 916 972 369 965 213 823 754 403 837 333 558 338 963 601 477 955 111 763 492 734 368 807 481 96 744 267 717 822 74 906 347 973 411 366 421 447 733 306 141 387 669 851 641 918 721 928 759 713 653 809 852 723 613 316 642 348 409 73 85 572 748 535 871 913 812 683 328 708 915 715 337 93 201 243 176 682 894 184'
+].map(s => s.split(' ').map(Number));
+const dayId = () => { const d = new Date(); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 29)) / 864e5); };
+const fiveFor = id => SLOTS.map(a => a[(id % a.length + a.length) % a.length]);
+
+/* ---------- Saved in this browser only ---------- */
+const $ = id => document.getElementById(id), KEY = 'one-of-one', calm = matchMedia('(prefers-reduced-motion: reduce)');
+let data = {};
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch {} };
+
+/* ---------- A game is a number and what was said about it: [sentence code, cost] ---------- */
+let view = 'play', free = false, at = 0, g = null, crowd = EVERYONE, left = MAX, pick = { o: 0, k: -1, no: false }, spot = 144, timer = 0;
+const cost = x => x.said.reduce((t, s) => t + s[1], 0);
+const crowdOf = x => x.said.reduce((b, [c]) => isTrue(x.n, c) ? meet(b, CROWD[c]) : b, EVERYONE);
+const isDone = x => size(crowdOf(x)) === 1, isPerfect = x => isDone(x) && cost(x) === shortest(x.n).length;
+const trail = x => { let b = EVERYONE; return [MAX, ...x.said.map(([c]) => { if (isTrue(x.n, c)) b = meet(b, CROWD[c]); return size(b); })]; };
+const useful = x => { const t = trail(x); return x.said.filter((s, i) => t[i + 1] < t[i]).map(s => s[0]); };
+const many = (n, word) => `${fmt(n)} ${word}${n === 1 ? '' : 's'}`, cap = s => s[0].toUpperCase() + s.slice(1);
+const tag = c => { const { o, k, no } = parts(c), a = KINDS[k].mult ? KINDS[k].a.slice(2) : KINDS[k].key; return `${no ? 'not ' : ''}${o === 0 ? a : o === 1 ? `${a} backwards` : o === 2 ? `digits add to ${KINDS[k].a}` : `${OPENERS[o].key} ${KINDS[k].a}`}`; };
+
+/* ---------- Sound: beads, a thud, a chime ---------- */
+let ac;
+const sound = f => { if (data.mute) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); f(ac.currentTime); } catch {} };
+const blip = (t, from, to, len, vol, type = 'triangle') => { const o = ac.createOscillator(), v = ac.createGain(); o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + len); v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(v).connect(ac.destination); o.start(t); o.stop(t + len + .02); };
+const tick = () => sound(t => blip(t, 1500, 900, .025, .03));
+const beads = n => sound(t => { const c = Math.min(36, 3 + Math.round(Math.log2(n + 1) * 3.4)); for (let i = 0; i < c; i++) blip(t + .05 + Math.random() * .5, 700 + Math.random() * 1700, 280, .04, .012 + Math.random() * .022); });
+const thud = () => sound(t => { blip(t, 150, 62, .2, .2, 'sine'); blip(t + .09, 120, 55, .2, .14, 'sine'); });
+const chime = () => sound(t => [392, 587.3, 784, 1174.7].forEach((f, i) => blip(t + .72 + i * .085, f, f * .998, 1.1 - i * .12, .07 - i * .012, 'sine')));
+
+/* ---------- The floor: 1,000 dots that stand, drop, and line up as numbered discs ---------- */
+const cv = $('floor'), cx = cv.getContext('2d'), probe = document.createElement('i'); probe.hidden = true; document.body.append(probe);
+const dots = Array.from({ length: MAX }, (_, i) => ({ n: i + 1, s: 1, x: 0, y: 0, r: 0, hx: 0, hy: 0, tx: 0, ty: 0, tr: 0, vx: 0, vy: 0, wait: 0 })); // s: 0 gone, 1 standing, 2 about to drop, 3 dropping
+let W = 0, H = 0, D = 1, cols = 40, rows = 25, gx = 9, gy = 9, ox = 0, oy = 0, R0 = 2.5, me = 0, hold = 0, ring = 1, seal = false, jolt = 0, raf = 0, last = 0, ink = {};
+const paint = () => { for (const k of ['dot', 'faint', 'one', 'onone', 'room', 'ink']) { probe.style.color = `var(--${k})`; ink[k] = getComputedStyle(probe).color; } };
+function measure() {
+  W = cv.clientWidth; H = cv.clientHeight; D = Math.min(devicePixelRatio || 1, 3); cv.width = Math.round(W * D); cv.height = Math.round(H * D);
+  const w = W - (W > 700 ? 56 : 26), h = H - 22;
+  [cols, rows] = [[100, 10], [50, 20], [40, 25], [25, 40], [20, 50]].reduce((a, c) => Math.min(w / c[0], h / c[1]) > Math.min(w / a[0], h / a[1]) ? c : a);
+  const p = Math.min(w / cols, h / rows); gx = Math.min(w / cols, p * 1.35); gy = Math.min(h / rows, p * 1.35); R0 = p * .29;
+  ox = (W - gx * (cols - 1)) / 2; oy = (H - gy * (rows - 1)) / 2;
+  for (const d of dots) { d.hx = ox + (d.n - 1) % cols * gx; d.hy = oy + Math.floor((d.n - 1) / cols) * gy; }
+}
+function aim() {
+  const up = dots.filter(d => d.s === 1), m = up.length, w = W - 24, h = H - 20; let r = 0, c = 1;
+  if (view !== 'book' && m === 1) r = Math.min(H * .4, W * .26, 92);
+  else if (view !== 'book' && m < 100) for (let i = 1; i <= m; i++) { const s = Math.min(w / i, h / Math.ceil(m / i), 60) / 2 - 2.5; if (s > r - .01) { r = s; c = i; } }
+  if (m === 1 && view !== 'book' || r >= 12) {
+    const q = Math.ceil(m / c), sx = Math.min(w / c, r * 2 + 12), sy = Math.min(h / q, r * 2 + 10), x0 = (W - sx * (c - 1)) / 2, y0 = (H - sy * (q - 1)) / 2;
+    up.forEach((d, i) => { d.tx = x0 + i % c * sx; d.ty = y0 + Math.floor(i / c) * sy; d.tr = r; });
+  } else up.forEach(d => { d.tx = d.hx; d.ty = d.hy; d.tr = view === 'book' ? data.book[d.n] ? R0 * 1.45 : R0 : d.n === me ? Math.max(R0 * 2.3, 5) : R0; });
+}
+const settle = () => { for (const d of dots) { if (d.s > 1) d.s = 0; if (d.s) { d.x = d.tx; d.y = d.ty; d.r = d.tr; d.wait = 0; } } hold = 0; };
+const go = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+function stand(b, rain) {
+  measure(); hold = jolt = 0; ring = 1; for (const d of dots) d.s = inCrowd(b, d.n); aim(); settle();
+  if (rain && !calm.matches) for (const d of dots) if (d.s) { d.wait = Math.random() * .22 + d.hy / H * .12; d.y = -12 - Math.random() * 40; }
+  go();
+}
+function drop(b) {
+  const o = dots[me - 1], out = dots.filter(d => d.s === 1 && !inCrowd(b, d.n)), dist = d => Math.hypot(d.x - o.x, d.y - o.y), far = Math.max(1, ...out.map(dist));
+  for (const d of out) { const a = Math.atan2(d.y - o.y, d.x - o.x), f = d.r > 9 ? 1.5 : 1; d.wait = .04 + dist(d) / far * .42 + Math.random() * .08; d.vx = Math.cos(a) * 55 + (Math.random() - .5) * 70; d.vy = -(50 + Math.random() * 130) * f; d.s = 2; }
+  hold = .66; if (calm.matches) { settle(); aim(); settle(); count(left); } go();
+}
+function disc(d, fill, text) {
+  cx.fillStyle = fill; cx.beginPath(); cx.arc(d.x, d.y, d.r, 0, 7); cx.fill(); if (d.r < 9) return;
+  const s = fmt(d.n); cx.globalAlpha = Math.min(1, (d.r - 9) / 3); cx.fillStyle = text; cx.font = `650 ${d.r * (s.length > 3 ? .62 : s.length > 2 ? .82 : .95)}px "Host Grotesk", "Helvetica Neue", Arial, sans-serif`; cx.fillText(s, d.x, d.y + d.r * .04); cx.globalAlpha = 1;
+}
+function draw() {
+  cx.setTransform(D, 0, 0, D, 0, 0); cx.clearRect(0, 0, W, H); cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  const batch = (color, test) => { cx.fillStyle = color; cx.beginPath(); for (const d of dots) if (d.s && d.r < 9 && test(d)) { cx.moveTo(d.x + d.r, d.y); cx.arc(d.x, d.y, d.r, 0, 7); } cx.fill(); };
+  if (view === 'book') {
+    batch(ink.faint, d => !data.book[d.n]); batch(ink.dot, d => data.book[d.n] && !data.book[d.n].p); batch(ink.one, d => data.book[d.n] && data.book[d.n].p);
+    const d = dots[spot - 1]; cx.strokeStyle = ink.ink; cx.lineWidth = 2; cx.beginPath(); cx.arc(d.hx, d.hy, R0 * 1.45 + 3.5, 0, 7); cx.stroke(); return;
+  }
+  batch(ink.dot, d => d.n !== me); for (const d of dots) if (d.s && d.r >= 9 && d.n !== me) disc(d, ink.dot, ink.room);
+  const o = dots[me - 1]; if (!o) return; const x = o.x; o.x += jolt > 0 ? Math.sin(jolt * 46) * 9 * jolt / .45 : 0;
+  if (ring < 1) { cx.strokeStyle = ink.one; cx.globalAlpha = 1 - ring; cx.lineWidth = 3; cx.beginPath(); cx.arc(o.x, o.y, o.r + ring * 70, 0, 7); cx.stroke(); cx.globalAlpha = 1; }
+  disc(o, ink.one, ink.onone);
+  if (seal && o.r > 40) { cx.strokeStyle = ink.one; cx.lineWidth = 3; cx.beginPath(); cx.arc(o.x, o.y, o.r + 7, 0, 7); cx.stroke(); } o.x = x;
+}
+function frame(t) {
+  raf = 0; const dt = Math.max(0, Math.min((t - last) / 1000, .04)), k = 1 - Math.exp(-dt * 10.5); last = t; let moving = false, waiting = 0;
+  if (hold > 0 && (hold -= dt) <= 0) { aim(); if (left === 1 && view !== 'book') ring = 0; }
+  if (ring < 1) ring = Math.min(1, ring + dt * 1.5); if (jolt > 0) jolt -= dt;
+  for (const d of dots) {
+    if (d.s === 2) { waiting++; moving = true; if ((d.wait -= dt) <= 0) d.s = 3; }
+    else if (d.s === 3) { moving = true; d.vy += 2300 * dt; d.x += d.vx * dt; d.y += d.vy * dt; if (d.y > H + 40) d.s = 0; }
+    else if (d.s) {
+      if (d.wait > 0) { d.wait -= dt; moving = true; continue; }
+      const a = d.tx - d.x, b = d.ty - d.y, c = d.tr - d.r; if (Math.abs(a) + Math.abs(b) + Math.abs(c) > .12) { d.x += a * k; d.y += b * k; d.r += c * k; moving = true; } else { d.x = d.tx; d.y = d.ty; d.r = d.tr; }
+    }
+  }
+  draw(); if (view === 'play' || view === 'done') count(left + waiting);
+  if (!raf && (moving || hold > 0 || ring < 1 || jolt > 0)) raf = requestAnimationFrame(frame);
+}
+
+/* ---------- Words on the page ---------- */
+const count = n => { const e = $('count'), s = fmt(n); if (e && e.textContent !== s) e.textContent = s; };
+const voice = html => { $('voice').innerHTML = html; };
+function fit(text) { cx.save(); cx.font = '700 100px "Host Grotesk", "Helvetica Neue", Arial, sans-serif'; const w = cx.measureText(text).width; cx.restore(); $('room').style.setProperty('--big', Math.max(26, Math.min(64, ($('room').clientWidth - (innerWidth < 900 ? 32 : 64)) / w * 98)) + 'px'); }
+function heading() {
+  const h = $('head');
+  if (view === 'sum') { const t = data.day.games.reduce((a, x) => a + cost(x), 0); h.textContent = many(t, 'statement'); fit('24 statements'); }
+  else if (view === 'book') { h.textContent = `${fmt(Object.keys(data.book).length)} of 1,000 defined`; fit('100 of 1,000 defined'); }
+  else { h.innerHTML = `<b>${fmt(g.n)}</b> is 1 of <span id="count">${fmt(left)}</span>`; fit(`${fmt(g.n)} is 1 of 1,000`); }
+  $('where').textContent = view === 'book' ? 'Red means perfect' : free && view !== 'sum' ? 'Free play' : `Daily no. ${data.day.id + 1}`;
+  $('card').innerHTML = view === 'book' || free && view !== 'sum' ? '' : data.day.games.map((x, i) => `<li class="${isPerfect(x) ? 'ok top' : isDone(x) ? 'ok' : i === at ? 'now' : ''}" aria-label="Number ${i + 1} of 5${x.said.length ? `, ${many(cost(x), 'statement')}` : ''}">${x.said.length ? cost(x) : ''}</li>`).join('');
+}
+function chips() { $('said').innerHTML = !g ? '' : g.said.length ? g.said.map(([c]) => `<li class="${isTrue(g.n, c) ? '' : 'no'}">${tag(c)}</li>`).join('') : `<li class="goal">Get it down to 1 of 1. It can be done in ${shortest(g.n).length}.</li>`; $('said').scrollLeft = 1e5; }
+function line() {
+  const { o, k, no } = pick, n = g.n; $('line').innerHTML = OPENERS[o].say(n, no ? 'not ' : '', k < 0 ? '<i class="blank"></i>' : KINDS[k].a); $('say').classList.toggle('ready', k >= 0);
+  for (const b of document.querySelectorAll('.key')) b.setAttribute('aria-pressed', b.dataset.no ? no : b.dataset.o ? +b.dataset.o === o : +b.dataset.k === k);
+}
+function show(v) {
+  view = v; document.body.dataset.view = v; $('b-book').setAttribute('aria-pressed', v === 'book'); clearTimeout(timer); heading(); chips(); unsure();
+  if (v !== 'book' && v !== 'sum' && g) cv.setAttribute('aria-label', label());
+}
+const label = () => { const n = []; if (left <= 60) for (let i = 1; i <= MAX; i++) if (inCrowd(crowd, i)) n.push(i); return `${g.n} is 1 of ${left}.${n.length ? ` Still standing: ${n.join(', ')}.` : ''}`; };
+
+/* ---------- Playing ---------- */
+const first = () => !Object.keys(data.book).length && !g.said.length;
+function open(game, asFree) {
+  g = game; free = asFree; me = g.n; crowd = crowdOf(g); left = size(crowd); seal = isPerfect(g); pick = { o: 0, k: -1, no: false };
+  if (left === 1) { finish(); stand(crowd); return; }
+  show('play'); line(); stand(crowd, !g.said.length);
+  const easy = [2, 1, 4, 5, 3, 0].find(k => isTrue(g.n, k));
+  voice(first() ? `Say something true about <b>${fmt(g.n)}</b> and every misfit drops out.${easy === undefined ? '' : ` Try <b>${KINDS[easy].key}</b>.`}` : g.said.length ? `Back to <b>${fmt(g.n)}</b>. What else is true about it?` : `What is true about <b>${fmt(g.n)}</b>? Rare beats obvious.`);
+}
+function today(fresh) {
+  const id = dayId(), begun = data.day && data.day.games.some(x => x.said.length);
+  if (!data.day || data.day.id !== id && (fresh || !begun)) data.day = { id, games: fiveFor(id).map(n => ({ n, said: [] })) };
+  at = data.day.games.findIndex(x => !isDone(x)); free = false; try { if (location.hash.length > 1) history.replaceState(null, '', '#'); } catch {}
+  if (at < 0) { at = 5; g = null; summary(); } else open(data.day.games[at], false); keep();
+}
+const WORD = [[.985, 'Surgical'], [.93, 'Sharp'], [.8, 'Clean'], [.5, 'Fair'], [0, 'Blunt']];
+function say(c, price = 1) {
+  const fresh = first(), was = left, ok = isTrue(g.n, c), why = cap(proof(g.n, c)).replace(/ ([\u00d7=+\u2212<]) /g, '\u00a0$1\u00a0') + '.'; g.said.push([c, price]);
+  if (ok) { crowd = meet(crowd, CROWD[c]); left = size(crowd); }
+  const lost = was - left;
+  if (!ok) { voice(`<b>Not true.</b> ${why} It still costs one.`); thud(); jolt = calm.matches ? 0 : .45; go(); }
+  else if (!lost) voice(`<b>True, but nobody left.</b> Everyone standing fits that too. ${why}`);
+  else { voice(`<b>${price > 1 ? 'Hint' : left === 1 ? 'Alone' : WORD.find(w => lost / was >= w[0])[1]}, ${fmt(lost)} out.</b> ${why}`); if (fresh && left > 1) $('voice').insertAdjacentHTML('beforeend', ` Now lose the other ${left - 1}.`); beads(lost); drop(crowd); }
+  pick = { o: 0, k: -1, no: false }; line(); chips(); unsure();
+  const h = $('count'); heading(); if (lost && !calm.matches) count(was);
+  cv.setAttribute('aria-label', label()); if (free) data.free = g;
+  if (left === 1) {
+    const codes = useful(g), k = cost(g), p = seal = isPerfect(g), old = data.book[g.n];
+    if (!old || k < old.k) data.book[g.n] = { k, c: codes, ...(p ? { p: 1 } : {}) };
+    if (free) data.free = null; if (!free && data.day.games.every(isDone)) data.hist[data.day.id] = data.day.games.reduce((t, x) => t + cost(x), 0);
+    chime(); timer = setTimeout(finish, calm.matches ? 200 : 1350);
+  }
+  keep();
+}
+function finish() {
+  const k = cost(g), best = shortest(g.n); show('done');
+  $('def').textContent = define(g.n, useful(g)); $('def').className = $('def').textContent.length > 150 ? 'long' : '';
+  $('tally').innerHTML = k === best.length ? `<b>${many(k, 'statement')}.</b> Perfect. No shorter definition exists.` : `<b>${many(k, 'statement')}.</b> It can be done in ${best.length}.`;
+  $('other').hidden = k === best.length; $('other').open = false; $('short').textContent = define(g.n, best);
+  $('b-row').hidden = !free; $('b-next').firstElementChild.textContent = free ? 'Another number' : data.day.games.every(isDone) ? 'See how the day went' : 'Next number';
+}
+const surprise = () => { const seen = n => data.book[n], b = Math.min(SLOTS.length, 1 + Math.floor(Object.keys(data.book).length / 5)); let pool = SLOTS.slice(0, b).flat().filter(n => !seen(n)); if (!pool.length) pool = dots.map(d => d.n).filter(n => !seen(n)); if (!pool.length) pool = dots.map(d => d.n); return pool[Math.random() * pool.length | 0]; };
+const playFree = n => { spot = n; open(data.free && data.free.n === n ? data.free : { n, said: [] }, true); try { history.replaceState(null, '', '#' + n); } catch {} };
+
+/* ---------- The end of the day ---------- */
+const BARS = '\u2581\u2582\u2583\u2584\u2585\u2586\u2587\u2588', high = x => Math.log(x) / Math.log(MAX);
+function summary() {
+  const games = data.day.games, total = games.reduce((t, x) => t + cost(x), 0), best = games.reduce((t, x) => t + shortest(x.n).length, 0), over = total - best;
+  g = null; free = false; show('sum');
+  $('rows').innerHTML = games.map(x => { const t = trail(x), b = shortest(x.n), k = cost(x); return `<details class="row"><summary><strong>${fmt(x.n)}</strong><span class="bars" aria-hidden="true">${t.map((v, i) => `<i class="${v === 1 ? 'last' : i && v === t[i - 1] ? 'same' : ''}" style="height:${12 + 88 * high(v)}%"></i>`).join('')}</span><em><b>${k}</b>${k === b.length ? 'perfect' : `best ${b.length}`}</em></summary><p>${define(x.n, useful(x))}</p>${k === b.length ? '' : `<p>Shortest: ${define(x.n, b)}</p>`}</details>`; }).join('');
+  const word = [[0, 'Perfect day.'], [3, 'Surgical.'], [6, 'Sharp.'], [10, 'Clean.'], [15, 'Fair.'], [1e9, 'Blunt, but done.']].find(w => over <= w[0])[1];
+  $('verdict').textContent = over ? `${word} The shortest possible today was ${best}.` : `${word} Nobody can beat ${total}.`;
+  const h = Object.values(data.hist); let streak = 0, d = data.day.id; while (data.hist[d] !== undefined) { streak++; d--; }
+  $('stats').innerHTML = [[streak, streak === 1 ? 'day in a row' : 'days in a row'], [h.length ? (h.reduce((a, b) => a + b, 0) / h.length).toFixed(1).replace('.0', '') : '', 'average'], [Object.keys(data.book).length, 'numbers defined']].map(s => `<div><dt>${s[1]}</dt><dd>${s[0]}</dd></div>`).join('');
+  clock();
+}
+const result = () => { const x = data.day, total = x.games.reduce((t, y) => t + cost(y), 0), best = x.games.reduce((t, y) => t + shortest(y.n).length, 0), home = /^https?:/.test(location.protocol) && !/^(localhost|127\.)/.test(location.hostname); return [`One of One, no. ${x.id + 1}`, ...x.games.map(y => `${trail(y).map(v => BARS[Math.round(7 * high(v))]).join('')} ${cost(y)}`), `${many(total, 'statement')}. Shortest possible: ${best}`, ...(home ? [location.origin + location.pathname] : [])].join('\n'); };
+function clock() { if (view !== 'sum') return; const turned = dayId() !== data.day.id; $('b-new').hidden = !turned; $('next').hidden = turned; if (turned) return; const n = new Date(), s = Math.max(0, Math.floor((new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n) / 1000)), z = v => String(v).padStart(2, '0'); $('next').textContent = `Next five in ${z(Math.floor(s / 3600))}:${z(Math.floor(s / 60) % 60)}:${z(s % 60)}`; }
+setInterval(clock, 1000);
+
+/* ---------- All 1,000 ---------- */
+function entry(typing) {
+  if (!typing) $('num').value = fmt(spot); const e = data.book[spot];
+  $('entry').textContent = e ? `${define(spot, e.c)} ${many(e.k, 'statement')}${e.p ? ', perfect.' : `. It can be done in ${shortest(spot).length}.`}` : `Not defined yet. ${fmt(spot)} can be done in ${shortest(spot).length}.`;
+  $('b-def').firstElementChild.textContent = `${e ? 'Try' : 'Define'} ${fmt(spot)}${e ? ' again' : ''}`; if (view === 'book') draw();
+}
+function book() { show('book'); $('b-back').textContent = data.day.games.every(isDone) ? 'Today\u2019s result' : 'Back to today'; measure(); for (const d of dots) if (d.s !== 1) { d.s = 1; d.x = d.hx; d.y = d.hy; d.r = 0; } hold = 0; aim(); entry(); if (calm.matches) settle(); go(); }
+const goTo = n => { spot = Math.max(1, Math.min(MAX, n || 1)); entry(); };
+const near2 = e => { const b = cv.getBoundingClientRect(), c = Math.max(0, Math.min(cols - 1, Math.round((e.clientX - b.left - ox) / gx))), r = Math.max(0, Math.min(rows - 1, Math.round((e.clientY - b.top - oy) / gy))); return r * cols + c + 1; };
+let drag = false; cv.addEventListener('pointerdown', e => { if (view === 'book') { drag = true; goTo(near2(e)); } }); addEventListener('pointermove', e => { if (drag && view === 'book') goTo(near2(e)); }); addEventListener('pointerup', () => drag = false); addEventListener('pointercancel', () => drag = false);
+
+/* ---------- Buttons ---------- */
+const key = (text, attr, name) => `<button class="key" type="button" ${attr} aria-pressed="false"${name ? ` aria-label="${name}"` : ''}>${text}</button>`;
+$('openers').innerHTML = [key('is', 'data-o="0"'), key('not', 'data-no="1"'), ...[1, 2, 3, 4, 5, 6].map(i => key(OPENERS[i].key.replace(' is', ''), `data-o="${i}"`))].join('');
+$('kinds').innerHTML = KINDS.map((k, i) => k.mult ? '' : key(k.key, `data-k="${i}"`)).join('');
+$('mults').insertAdjacentHTML('beforeend', KINDS.map((k, i) => k.mult ? key(k.key, `data-k="${i}"`, `multiple of ${k.key}`) : '').join(''));
+$('words').innerHTML = KINDS.filter(k => !k.mult).map(k => { const [a, b] = k.about.split(/: (.*)/); return `<div><dt>${a}</dt><dd>${cap(b)}</dd></div>`; }).join('');
+$('p-play').addEventListener('click', e => {
+  const b = e.target.closest('.key'); if (!b || view !== 'play' || left === 1) return; tick(); unsure();
+  if (b.dataset.no) pick.no = !pick.no; else if (b.dataset.o) { const o = +b.dataset.o; pick.o = o === pick.o ? 0 : o; } else { const k = +b.dataset.k; pick.k = k === pick.k ? -1 : k; }
+  line(); voice(b.dataset.k && pick.k >= 0 ? KINDS[pick.k].about : pick.k >= 0 && b.dataset.no ? KINDS[pick.k].about : OPENERS[pick.o].ask(g.n));
+});
+$('say').onclick = () => { if (left === 1 || view !== 'play') return; if (pick.k < 0) { voice('Pick a kind of number first, like prime or square.'); return; } say(code(pick.o, pick.k, pick.no)); };
+let sure = 0; const unsure = () => { clearTimeout(sure); sure = 0; $('b-hint').textContent = 'Hint'; $('b-hint').classList.remove('sure'); };
+$('b-hint').onclick = () => { if (left === 1 || view !== 'play') return; if (!sure) { $('b-hint').textContent = 'Costs 2. Sure?'; $('b-hint').classList.add('sure'); sure = setTimeout(unsure, 3500); return; } unsure(); say(bestNext(g.n, crowd), 2); };
+$('b-next').onclick = () => free ? playFree(surprise()) : today(); $('b-home').onclick = $('b-quit').onclick = () => today(); $('b-pick').onclick = () => { spot = g.n; book(); }; $('b-new').onclick = () => today(true);
+$('b-book').onclick = () => view === 'book' ? today() : (spot = g ? g.n : spot, book()); $('b-free').onclick = () => { spot = surprise(); book(); }; $('b-back').onclick = () => today();
+$('b-dec').onclick = () => { tick(); goTo(spot - 1); }; $('b-inc').onclick = () => { tick(); goTo(spot + 1); }; $('b-any').onclick = () => { tick(); goTo(surprise()); }; $('b-def').onclick = () => playFree(spot);
+$('num').oninput = e => { const n = +e.target.value.replace(/\D/g, ''); if (n >= 1 && n <= MAX) { spot = n; entry(true); } }; $('num').onfocus = e => e.target.select(); $('num').onblur = () => entry(); $('num').onkeydown = e => { if (e.key === 'Enter') { e.target.blur(); playFree(spot); } };
+$('b-copy').onclick = async () => { const t = result(), s = $('b-copy').firstElementChild; try { await navigator.clipboard.writeText(t); s.textContent = 'Copied'; setTimeout(() => s.textContent = 'Copy result to share', 1800); } catch { $('clip').hidden = false; $('clip').value = t; $('clip').focus(); $('clip').select(); } };
+$('b-help').onclick = () => { $('help').showModal(); $('help').scrollTop = 0; }; $('b-close').onclick = () => $('help').close(); $('help').onclick = e => { if (e.target === $('help')) $('help').close(); };
+const mute = () => { $('waves').style.display = data.mute ? 'none' : ''; $('slash').style.display = data.mute ? '' : 'none'; $('b-mute').setAttribute('aria-label', data.mute ? 'Sound is off' : 'Sound is on'); };
+$('b-mute').onclick = () => { data.mute = !data.mute; mute(); keep(); tick(); };
+
+/* ---------- Start ---------- */
+function start() {
+  try { data = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+  data = { book: {}, hist: {}, day: null, free: null, mute: false, ...data }; paint(); mute();
+  const n = +location.hash.slice(1); today(true); if (Number.isInteger(n) && n >= 1 && n <= MAX) playFree(n);
+  new ResizeObserver(() => { if (!cv.clientWidth || cv.clientWidth === W && cv.clientHeight === H) return; measure(); aim(); if (view !== 'done' || calm.matches) settle(); heading(); go(); }).observe($('box'));
+  const recolour = () => { paint(); go(); }; matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolour); new MutationObserver(recolour).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+  if (document.fonts) document.fonts.ready.then(() => { heading(); go(); });
+  addEventListener('hashchange', () => { const m = +location.hash.slice(1); if (Number.isInteger(m) && m >= 1 && m <= MAX && !(g && free && g.n === m)) playFree(m); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !free && view !== 'book' && dayId() !== data.day.id && view === 'play' && !data.day.games.some(x => x.said.length)) today(true); });
+}
+start();
+}
+</script>
+</body>
+</html>
